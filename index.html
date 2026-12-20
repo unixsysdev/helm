@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="A recorded experiment with Qwen4 and hyperbolic geometry. Explore what survives when 8,192 coordinates become three.">
+<title>What survives the bend? · Curvature Lab</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script><script defer src="external.js"></script><script defer src="lab.js"></script>
+</head>
+<body>
+<header><nav class="wrap"><a href="#start" class="brand"><img src="mark.svg" height="37" width="37" alt="">Curvature Lab</a>
+<div class="links"><a href="#map">Map</a><a href="#transfer">Transfer</a><a href="#scope">Code pairs</a><a href="#outside">Transfer tests</a><a href="#flip">Bit test</a><a href="#methods">Methods</a></div>
+<span class="record">Recorded study</span></nav></header>
+<main id="start">
+<section id="map" class="wrap hero">
+<div class="intro">
+<div class="eyebrow">Qwen4 &nbsp; / &nbsp; Representation transfer</div>
+<h1>What survives<br><em>the bend?</em></h1>
+<p class="lede">We mapped 8,192 numbers inside Qwen4 to <span id="projectWords">three coordinates in a hyperbolic ball</span>. The projection usually kept the answer. It lost most of the neighbors.</p>
+<div class="bigstats"><div><strong id="agree">88.6%</strong><span>Answers matched</span></div><div><strong id="recall">13.4%</strong><span>Neighbors retained</span></div></div>
+<p class="meta">256 deeper Python examples · mean of five runs</p>
+<p class="small">Each prompt asks whether Python prints 1 or 2. A neighbor is one of the ten training prompts closest to that example in the model’s representation.</p>
+</div>
+<div class="atlas">
+<div class="viewButtons"><div class="seg" id="view"><button data-value="cloud" aria-pressed="true">3D cloud</button><button data-value="sheet">Surface</button><button data-value="disk">Top view</button></div><div class="seg" id="geometry"><button data-value="lorentz" aria-pressed="true">Hyperbolic</button><button data-value="flat">Flat</button></div></div>
+<div class="field"><canvas id="sky" width="680" height="680" tabindex="0" aria-label="Rotate with drag or arrow keys. Select a test prompt with a tap, or use Next example."></canvas><div class="viewCaption"><span id="viewNote"></span><span>Drag to orbit · tap a ring</span></div></div>
+<div class="cam"><button id="spin">Rotate</button><input id="zoom" type="range" min="65" max="184" value="100" aria-label="Zoom"><button id="reset">Reset view</button></div>
+<div class="mapInfo"><div><span class="eyebrow" id="nodeName"></span><b id="local"></b></div><button id="sample" class="outline">Next example</button></div>
+</div>
+<div class="key"><span><i class="sw t"></i>Qwen4 chose 1</span><span><i class="sw o"></i>Qwen4 chose 2</span><span><i class="sw old"></i>Original neighbors</span><span><i class="sw now"></i>New neighbors</span><span><i class="sw both"></i>Retained</span></div>
+<div class="mapNote"><p>Drag to rotate. Surface and top view show the same 2D fit. The 3D cloud uses a separately trained three-coordinate projection. Each view shows 512 training dots and 256 test rings from seed 11. Faint threads connect each test prompt to three original neighbors.</p><a id="inspect" href="#scope">See this code pair</a></div>
+</section>
+<section id="transfer" class="paper">
+<div class="wrap split">
+<div><div class="eyebrow">Compression study</div><h2>Same decisions,<br><em>different structure.</em></h2>
+<p>Agreement measures how often the student copies Qwen4’s choice. Retention measures how much of its local structure survives. A student can do well on the first measure by learning just the boundary between two answers.</p>
+<p>We trained on Qwen4’s predictions and distances between its internal states. The student never saw the answer key. It still needs Qwen4 to produce those states.</p>
+<label class="selectLabel">Test set <select id="task"></select></label>
+<div id="setHint" class="note"></div>
+</div>
+<div class="chartBox">
+<div class="row"><h3>Transfer by dimension</h3><span class="meta">5 seeds</span></div>
+<div class="seg" id="measure"><button data-value="agree" aria-pressed="true">Agreement</button><button data-value="neighbors">Neighbors</button><button data-value="accuracy">Correct answers</button></div>
+<div id="bars"></div>
+<p class="small" id="reading"></p>
+</div>
+</div>
+<div class="wrap cost">
+<div class="eyebrow">A controlled follow-up</div>
+<h2>What did the student <em>give up?</em></h2>
+<p class="costIntro">We trained the same projection twice. One version copied only the teacher’s answer probabilities. The other also learned distances between examples. Then we showed both versions 512 new programs.</p>
+<div class="controls"><div class="seg" id="costTask"><button data-value="late" aria-pressed="true">Late binding</button><button data-value="lookup">Dictionary lookup</button></div><div class="seg" id="costGeo"><button data-value="lorentz" aria-pressed="true">Hyperbolic</button><button data-value="flat">Flat</button></div><label class="minor">Dimensions<select id="costDim"><option>2</option><option selected>8</option><option>32</option></select></label></div>
+<div class="costContent"><div class="trade"><div class="key"><span><i class="sw oldCost"></i>Answers alone</span><span><i class="sw t"></i>Answers and distances</span></div><div id="shifts"></div></div><div class="conclusion"><div class="meta">256 prompts · 128 pairs · five seeds</div><h3 id="costVerdict"></h3><p class="small" id="costExplain"></p></div></div>
+</div>
+<div class="wrap hill">
+<div class="row"><h3>Can we train the neighborhood back?</h3><span class="meta">8 dimensions · 5 settings</span></div>
+<div class="split"><div><p>We increased the cost of losing close neighbors. For each geometry, we picked the setting that kept the most neighbors while matching at least 90% of validation answers.</p><p id="climbText"></p><p class="small">The curves show validation results. The percentages in the paragraph use the separate test set selected above. This follow-up was exploratory.</p></div>
+<div><svg id="hillChart" viewBox="0 0 540 226" role="img" aria-label="Validation neighbor retention for five neighborhood loss weights"></svg><div class="key"><span><i class="sw t"></i>Hyperbolic</span><span><i class="sw o"></i>Flat</span><span>Ring = chosen weight</span></div></div></div>
+</div></section>
+<section id="scope" class="wrap section">
+<div class="eyebrow">Counterfactual pairs</div>
+<div class="scopeHead"><h2>Change <em>one line.</em></h2><p>Each pair has opposite answers. A model earns a point only if it gets both right. Pick a saved example to see what the models missed.</p></div>
+<div class="controls"><select id="cases" aria-label="Example type"></select><button id="previous">Previous</button><span id="pairNo" class="meta"></span><button id="next">Next pair</button><button id="failure">Find a disagreement</button></div>
+<div class="pairGrid">
+<div class="program"><div class="row"><span class="meta">Python · saved input</span><div class="seg" id="version"><button data-value="0" aria-pressed="true">A</button><button data-value="1">B</button></div></div>
+<pre id="snippet"></pre><div class="truth">Python prints <b id="correct"></b></div></div>
+<div class="answers"><div class="row"><h3>Recorded predictions</h3><label class="minor">Seed <select id="seed"><option>11</option><option>22</option><option>33</option><option>44</option><option>55</option></select></label></div>
+<div class="row toggles"><label><input id="switch" type="checkbox"> Learned switch</label><span class="meta">A &amp; B must pass</span></div>
+<table><thead><tr><th>Model</th><th>A</th><th>B</th><th>Pairs correct</th></tr></thead><tbody id="table"></tbody></table>
+<p class="small">A and B use one seed. Rates average all five seeds across the selected test set. Frozen models appear once. The student uses the dimension and geometry selected on the map.</p>
+<p id="verdict" class="callout"></p></div>
+</div>
+<div class="asideStory"><h3>When helping makes things worse</h3><div><p>The scope adapters often tried to resolve a function even when the code printed a digit directly. We trained a small switch to recognize when the frozen model should keep control. On fresh direct-copy pairs, the mixed adapter went from <b id="rawCopy"></b> to <b id="gateCopy"></b>.</p><button id="seeCopy" class="outline">Explore the copy test</button></div></div>
+</section>
+<section class="wrap section cross" id="outside">
+<div class="eyebrow">External tests · New tasks, no retraining</div>
+<h2>Swap the options.<br><em>Does the answer follow?</em></h2>
+<p class="introCross">We moved from nested functions to new code. We asked each question twice, swapping the two candidate answers. A model that understands the choice should switch digits. One that always picks the first option will get half the prompts right and fail every pair.</p>
+<div class="controls">
+<div id="externalModel" class="seg"><button data-value="q4" aria-pressed="true">Qwen4</button><button data-value="q35">Qwen3.5 0.8B</button></div>
+<div class="seg" id="externalTask"><button data-value="crux" aria-pressed="true">Output choice</button><button data-value="library">Missing parameter</button></div></div>
+<div class="crossFlex">
+<div><h3 id="outsideTitle"></h3><div id="outsideBars"></div>
+<div class="key"><span><i class="sw t"></i>Both correct</span><span><i class="sw half"></i>One correct</span><span><i class="sw o"></i>Both wrong</span></div></div>
+<aside>
+<div class="meta">8D hyperbolic projection</div><h3>What changed when we added the distance loss?</h3>
+<div id="outsideEffect"></div><p id="outsideText"></p>
+</aside></div>
+<div class="bias-block">
+<div class="eyebrow">Experiment with the saved predictions · five seeds</div>
+<h3>What if we cancel the preference for a position?</h3>
+<p class="introCross">Some projections keep picking the same digit after the answers trade places. Move the slider to subtract the part of the score that stays the same across the two orders.</p>
+<div class="biasGrid">
+<figure><canvas id="bias" width="1000" height="760" role="img" aria-label="Score density by answer signal and shared offset"></canvas>
+<figcaption class="small">Each spot groups nearby scores. The mint region contains pairs with both answers correct. The horizontal axis points toward the correct option. The vertical axis measures the remaining preference for a digit.</figcaption></figure>
+<div>
+<label for="biasArm" class="meta">Readout</label>
+<select id="biasArm"><option value="hyp_joint">Hyperbolic · joint</option><option value="flat_joint">Flat · joint</option><option value="hyp_answer">Hyperbolic · answers</option><option value="flat_answer">Flat · answers</option><option value="ridge">Linear baseline</option><option value="teacher">Frozen teacher</option></select>
+<div class="row"><label for="remove">Shared offset removed</label><output id="removeLabel" for="remove">0%</output></div>
+<input type="range" min="0" max="100" step="1" value="0" id="remove">
+<div class="row small"><button class="outline" id="rawBias">Original</button><button class="outline" id="allBias">Cancel fully</button></div>
+<div class="biasResult" aria-live="polite" id="biasRate"></div>
+<p id="biasLabel"></p>
+<p class="small">Full cancellation combines both prompts to make a single choice. It costs two model evaluations per item. The original test requires two independent answers to be correct.</p>
+</div></div></div>
+<div id="scaleStory" class="scaleStory"></div>
+<details><summary>How to read this test</summary>
+<p>Each projection used 512 synthetic training prompts. The output task pairs 786 <a href="https://proceedings.mlr.press/v235/gu24c.html">CRUXEval</a> functions with same-type distractors from other functions and presents the options in both orders. These scores apply only to our two-choice adaptation. The scores cannot be compared to official pass@1. Picking the option with more words in common with the prompt already gets 76.5% on this set.</p>
+<p>The other task masks one parameter use in 433 functions from 15 Python packages. Another parameter from the same function serves as the alternative. We score recovery of the original spelling, which can be ambiguous. No third-party source is included here.</p>
+<p>Bars show the percentage of items in each outcome, averaged across five seeds for learned projections. The linear baseline fits the teacher’s two-digit score difference using ridge regression. All projections still need the frozen model. The uncertainty interval resamples training seeds and either matched function groups or whole packages. The two teachers have different sizes and quantizations. The comparison tests robustness across these checkpoints.</p>
+<p>The slider shows an exploratory calculation. Take the score of digit 2 minus digit 1 for each prompt. Average these two margins, then subtract the selected fraction of that average from both. The labels determine the horizontal direction of the plot only. No labels enter the subtraction. For readability, we group nearby scores and clip the outer 0.7% of absolute coordinates to the edge. All percentages use the exact scores.</p></details>
+<a href="external.json" class="outline" download>Download the external results</a>
+</section>
+<section class="wrap section cross" id="flip">
+<div class="eyebrow">New control · Qwen4 · 1,024 prompts</div>
+<h2>Change the input.<br><em>Keep both options.</em></h2>
+<p class="introCross">We wrote 256 tiny programs where changing one bit switches the correct answer. Both options occur once in the code and have the same length. Each program gets two calls, each in both option orders. We combine the two scores for each call and require both calls to be correct.</p>
+<div class="biasGrid">
+<div>
+<pre class="flipCode"><code>def f(k):
+    a, b = 'amber', 'ocean'
+    return (a, b)[k]</code></pre>
+<div class="row"><div id="bitChoice" class="seg"><button data-value="0" aria-pressed="true">f(0)</button><button data-value="1">f(1)</button></div><b id="bitAnswer">amber</b></div>
+<p class="small">Example of the indexing template. The other seven use branching, pop, unpacking, a loop, slicing, filtering and arithmetic. Even the full model got both calls right on only 27.7% of the programs.</p>
+</div>
+<div class="metricSwap">
+<h3>Switch the distance after training</h3>
+<label class="meta">Training geometry</label><div class="seg" id="learnMetric"><button data-value="hyp" aria-pressed="true">Hyperbolic</button><button data-value="flat">Flat</button></div>
+<label class="meta">Distance at evaluation</label><div class="seg" id="readMetric"><button data-value="hyp" aria-pressed="true">Hyperbolic</button><button data-value="flat">Flat</button></div>
+<div id="flipNumbers" aria-live="polite"></div></div></div>
+<p class="introCross">With each projection using its own distance, the hyperbolic version led by 0.30 percentage points. The 95% resampling interval ran from −0.91 to +1.48. The result fell short of our two-point target. Eight templates and a struggling teacher limit what this tells us about geometry.</p>
+<details><summary>What the three measures mean</summary><p>Both calls counts programs where the model chose the correct answer twice after combining the two option orders for each input. Rank correlation compares the order of all 512 training examples by distance to a test example with their original order in Qwen4. Neighbor overlap measures how many of the original ten nearest training examples remain in the projected top ten. The 8D projections use the fitted distance scale and 25 matched seeds. The metric switch is an exploratory check.</p><p id="formatNote"></p></details>
+</section>
+<section class="paper methods" id="methods"><div class="wrap">
+<div class="eyebrow">Research notes</div><h2>What did we <em>learn?</em></h2>
+<div class="findings"><article><h3>Context was useful.</h3><p id="gain"></p></article><article><h3>Curvature remains an open question.</h3><p id="limit"></p></article><article><h3>Two coordinates have limits.</h3><p>Raising the dimension from 2 to 32 recovered much more neighborhood structure than switching the metric did. Agreement alone would have hidden most of that loss.</p></article></div>
+<details open><summary>How the experiment works</summary>
+<p>This study grew out of the <a href="https://github.com/unixsysdev/helm">HELM fork</a>, inspired by the <a href="https://arxiv.org/abs/2505.24722">original HELM paper</a>. The new probes are separate experiments. The initial prompts are synthetic Python, checked against CPython. Each scope family varies which function gets called and swaps the two digits. A follow-up used 512 additional programs to test late binding and dictionary lookup.</p>
+<p>We evaluated a locally quantized <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen4-35B-A3B</a> on 1,792 prompts drawn from a larger <a href="https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B">Qwen2.5-Coder</a> run. Both read raw code ending in an output comment. We compared the next-token scores of 1 and 2. This tests a narrow behavior under one prompt format. It cannot establish general coding or benchmark performance.</p>
+<p>The map plots a learned projection of the 8,192-value hidden state just before Qwen4’s final mixer. We centered states on the training mean, normalized them, and trained each projection using 512 prompts, matching distances and the model’s two-choice probabilities. The curved model uses Lorentz distances between points with curvature −1. Surface mode shows the upper sheet of the hyperboloid. Top view maps the same locations to the Poincaré disk. The 3D fit appears in a Poincaré ball. The flat map uses straight lines and its own scale.</p></details>
+<details><summary>What the supervised adapters see</summary>
+<p>The supervised adapters are a separate comparison. They use the answer position and three marked code positions supplied by a parser, two variable reads and a function call. They learn corrections to the two digit scores. Dense combines these states directly. Flat and mixed share the same initialization, training batches and parameter count. Mixed uses Euclidean, hyperbolic and spherical distances. Each run trained for 600 updates. The optional switch learns when to apply the correction from 128 shallow function prompts and 128 shallow copy prompts.</p><p>Train depth was two or three levels. The deeper prompts use four or five. Default parameters replace local assignments. The later moved-assignment test puts the binding in a nested helper. Copy controls keep the code body but change what gets printed. Families share templates, so examples are related. These results average five training seeds on fixed splits.</p></details>
+<details><summary>Methods and references</summary><p>The projection combines <a href="https://arxiv.org/abs/1503.02531">knowledge distillation</a> and a <a href="https://arxiv.org/abs/1904.05068">relational objective</a>. At temperature 2 it matches the teacher’s probability distribution over the two digits. The joint version also penalizes mean squared error in pairwise squared distances. Each fit used 300 updates of 64 prompts. The geometry was flat or hyperbolic with unit negative curvature. The hyperbolic chart uses <a href="https://arxiv.org/abs/1705.08039">Poincaré coordinates</a>. The two-dimensional projection and three-dimensional projection were trained separately. Both still require the full frozen model.</p><p>We added the three-dimensional visualization and the two fresh tests after seeing the initial results. We did not tune on the fresh sets. The local-neighbor sweep used 64 validation prompts. The visualization is a demonstration of these runs, not a standardized benchmark. Plots for the low-dimensional models show test means even when a seed is selected in the code viewer.</p></details>
+<details><summary>What this site contains</summary><p>This is a static record of completed local experiments. All controls replay stored results in your browser. The site contains no model, prompt submission form, inference endpoint or live connection to the experiment. The download includes split sizes, individual seed metrics and the validation sweep.</p></details>
+<div class="row bottom"><a class="download" href="measurements.json" download>Download measurements · JSON</a><a href="#start">Back to the map</a></div>
+</div></section>
+</main><footer><div class="wrap row"><span>Curvature Lab</span><span class="meta">Independent research · December 2026</span></div></footer>
+</body></html>
