@@ -108,7 +108,7 @@
 <details><summary>How to read this test</summary>
 <p>Each projection used 512 synthetic training prompts. The output task pairs 786 <a href="https://proceedings.mlr.press/v235/gu24c.html">CRUXEval</a> functions with same-type distractors from other functions and presents the options in both orders. These scores apply only to our two-choice adaptation. The scores cannot be compared to official pass@1. Picking the option with more words in common with the prompt already gets 76.5% on this set.</p>
 <p>The other task masks one parameter use in 433 functions from 15 Python packages. Another parameter from the same function serves as the alternative. We score recovery of the original spelling, which can be ambiguous. No third-party source is included here.</p>
-<p>Bars show the percentage of items in each outcome, averaged across five seeds for learned projections. The linear baseline fits the teacher’s two-digit score difference using ridge regression. All projections still need the frozen model. The uncertainty interval resamples training seeds and either matched function groups or whole packages. The two teachers have different sizes and quantizations. The comparison tests robustness across these checkpoints.</p>
+<p>Bars show the percentage of items in each outcome, averaged across five seeds for learned projections. The linear baseline fits the teacher’s two-digit score difference using ridge regression. All projections still need the frozen model. The uncertainty interval resamples training seeds and either matched function groups or whole packages. <a href="#control">A separate control</a> shows the effect of reversing the options on simple programs. The two teachers have different sizes and quantizations. The comparison tests robustness across these checkpoints.</p>
 <p>The slider shows an exploratory calculation. Take the score of digit 2 minus digit 1 for each prompt. Average these two margins, then subtract the selected fraction of that average from both. The labels determine the horizontal direction of the plot only. No labels enter the subtraction. For readability, we group nearby scores and clip the outer 0.7% of absolute coordinates to the edge. All percentages use the exact scores.</p></details>
 <a href="external.json" class="outline" download>Download the external results</a>
 </section>
@@ -131,6 +131,24 @@
 <div id="flipNumbers" aria-live="polite"></div></div></div>
 <p class="introCross">With each projection using its own distance, the hyperbolic version led by 0.30 percentage points. The 95% resampling interval ran from −0.91 to +1.48. The result fell short of our two-point target. Eight templates and a struggling teacher limit what this tells us about geometry.</p>
 <details><summary>What the three measures mean</summary><p>Both calls counts programs where the model chose the correct answer twice after combining the two option orders for each input. Rank correlation compares the order of all 512 training examples by distance to a test example with their original order in Qwen4. Neighbor overlap measures how many of the original ten nearest training examples remain in the projected top ten. The 8D projections use the fitted distance scale and 25 matched seeds. The metric switch is an exploratory check.</p><p id="formatNote"></p></details>
+</section>
+<section class="wrap section cross" id="control">
+<div class="eyebrow">Positive control · Frozen Qwen4</div>
+<h2>It printed the right digit.<br><em>Did it pick the right box?</em></h2>
+<p class="introCross">We asked about 128 simple programs. Qwen4 got every direct output right. Every error in the two-choice version came when the correct digit and the option number disagreed. Try reversing the options.</p>
+<div class="seg" id="controlView">
+<button data-value="direct">Direct output</button><button data-value="aligned">Options 1, 2</button><button data-value="reversed" aria-pressed="true">Options 2, 1</button><button data-value="combined">Combine orders</button>
+</div>
+<div class="positiveGrid">
+<div id="positiveBars"></div>
+<div class="metricSwap">
+<div class="meta">Illustrative question</div>
+<pre class="flipCode" id="positivePrompt"></pre>
+<div class="meta">Correct on this set</div>
+<div class="biasResult" id="positiveCount" aria-live="polite"></div>
+<p class="small" id="positiveExplain"></p>
+</div></div>
+<p class="introCross">Each row shows the number correct out of 16 variations of a template. Each function has eight possible names and two possible outputs. The combined rule uses both prompts to make one prediction. It makes two mistakes, both on indexing.</p>
 </section>
 <section class="paper methods" id="methods"><div class="wrap">
 <div class="eyebrow">Research notes</div><h2>What did we <em>learn?</em></h2>

@@ -254,3 +254,14 @@ bind('bitChoice',v=>{$('bitAnswer').textContent=v==='0'?'amber':'ocean'});
 bind('learnMetric',v=>{learned=v;metricResult()});bind('readMetric',v=>{measured=v;metricResult()});
 metricResult();
 $('formatNote').textContent='We also tried asking Qwen4 for the output digit directly, after replacing the words with 1 and 2. That left 64 distinct prompts. The model got 36 right, and only three of eight templates scored above 50%. The teacher’s performance limits our ability to test the transfer of execution skills.';
+function positiveView(key){
+ const row=EVALS.positive[key],answer={direct:'print(f())\n# Output: 2',aligned:'1.  1\n2.  2   ← correct box',reversed:'1.  2   ← correct box\n2.  1',combined:'Use both option orders.\nChosen value should be 2.'};
+ $('positivePrompt').textContent='def f():\n    return 2\n\n'+answer[key];
+ $('positiveCount').textContent=Math.round(128*row.accuracy)+' / 128';
+ $('positiveExplain').textContent={direct:'The model predicts the digit printed by the program.',aligned:'The digit printed by the program is also the correct option number.',reversed:'If the program prints 2, the correct option is now 1. This is where the errors appear.',combined:'Combine the margins after reversing the sign of the second score. This requires two evaluations per program.'}[key];
+ $('positiveBars').innerHTML=Object.entries({literal:'Literal',name:'Variable',alias:'Alias',add:'Addition',subtract:'Subtraction',select:'Selection',index:'Indexing',last:'Overwrite'}).map(([k,name])=>{
+   const n=Math.round(16*row[k]);
+   return '<div class="positiveRow"><span>'+name+'</span><div aria-hidden="true">'+'<i></i>'.repeat(n)+'<i class="miss"></i>'.repeat(16-n)+'</div><b>'+n+'/16</b></div>'
+ }).join('');
+}
+bind('controlView',positiveView);positiveView('reversed');
