@@ -57,4 +57,4 @@ Classification uses the nearest training examples, so even unrelated input can r
 - [Stack Overflow titles, Xu et al.](https://aclanthology.org/W15-1509/) and [source](https://github.com/jacoxu/StackOverflow). We acknowledge Kaggle for making this data available.
 - [Relational knowledge distillation](https://arxiv.org/abs/1904.05068), [fixed-radius embeddings](https://arxiv.org/abs/2309.10013) and [nearest-neighbor hubness](https://jmlr.org/papers/v11/radovanovic10a.html)
 
-Consult the source repositories for their model and dataset terms. No external weights, text corpora, article or measured result tables are included in this code release.
+Consult the source repositories for their model and dataset terms. The [working paper](../../papers/Sinorom-Origin-Study-v2.pdf) includes subsequent experiments on coverage, normalization and approximate search. The scripts here reproduce the original study. External model weights, text corpora and raw result files are excluded.

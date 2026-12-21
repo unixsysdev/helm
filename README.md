@@ -4,6 +4,14 @@
 
 Curvature Lab studies how distance geometry affects knowledge transfer and nearest-neighbor retrieval. The experiment fits small text encoders against relationships learned by frozen Qwen3 and MiniLM teachers. It compares Euclidean and hyperbolic training, measures the effect of radius, and audits records that have no feature coverage.
 
+## [Zero vectors in hyperbolic retrieval](papers/Sinorom-Origin-Study-v2.pdf)
+
+**Sinorom working paper · Revision 2 · 21 December 2026 · 13 pages**
+
+What happens when a search index gets better at finding the wrong neighbors? In our Stack Overflow experiment, 13 of 16,015 titles had no words in the encoder’s vocabulary. Those titles mapped to zero vectors and filled 93.4% of the top-ten slots in exact hyperbolic search.
+
+Page 7 shows what happened when we increased the search budget in HNSW. Recall of exact neighbors rose from 45.3% to 78.8%, while the share of results with the right topic fell from 45.8% to 27.3%. The paper reports the controls, the limits of this result and the original training hypothesis that failed.
+
 ## Run the offline example
 
 With Python 3.12 and NumPy installed, run the origin audit on a small synthetic gallery.
