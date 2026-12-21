@@ -94,7 +94,7 @@ def link(x, y, label, dest, sz=9, col=teal):
     txt(x, y, label, sz, "Bold", col)
     c.linkURL(
         dest,
-        (x, H - y - 3, x + fm.stringWidth(label, "Bold", sz), H - y + sz + 2),
+        (x, H - y - 3, x + fm.stringWidth(label, "Bold", sz) + 1, H - y + sz + 2),
         relative=0,
         thickness=0,
     )
@@ -103,7 +103,7 @@ def link(x, y, label, dest, sz=9, col=teal):
 def start(n, tag, title):
     global y, page
     page = n
-    link(L, 39, "SINOROM    /    CURVATURE LAB", "https://sinorom.ro/", 9)
+    link(L, 39, "CURVATURE LAB    /    sinorom.ro", "https://sinorom.ro/", 9)
     txt(B, 39, "HELM     /     03      ·      " + tag, 8.5, "Mono", muted, "right")
     rect(L, 51, D, 0.7, line)
     y = 80
