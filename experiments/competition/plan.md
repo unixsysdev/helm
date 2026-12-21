@@ -21,3 +21,7 @@ Cross all 24 ordered triples of distinct digits with six terminal orders. Random
 * On Qwen3 copy layouts, swap the four previously selected attention-head outputs at the final prompt position between liveX and liveY queries about T. Compare the shift in shortcut-versus-ordinary logit margin with the four fixed layer-matched control heads from the old study. Neither the head selection nor this comparison describes the internals of Qwen4. Any further analyses are exploratory.
 
 The design is limited to generated side-effect-free assignments and one output digit. No inference to arbitrary software, free-form generation or a universal mechanism is intended.
+
+### Tokenizer preflight amendment
+
+Before any model forward pass, the token check in 1bed82c aborted. In the reflection control a name could merge with a preceding equals sign or minus sign. We spaced both operators in reflection programs only. Identifiers, layouts, digits, operations, contrasts, sampling and the primary copy inputs are unchanged. Both tokenizers must still pass the histogram check. The initial freeze remains in Git history.

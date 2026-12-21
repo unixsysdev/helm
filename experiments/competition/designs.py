@@ -103,8 +103,8 @@ def statements(row, variant):
                         parent = 3
                 rhs = names[3 * parent + lane]
                 if row["group"] == "reflect" and k == 5:
-                    rhs = "3-" + rhs
-            line = lhs + "=" + rhs
+                    rhs = "3 - " + rhs
+            line = lhs + (" = " if row["group"] == "reflect" else "=") + rhs
             out.append((lane, k, line))
     return out
 
