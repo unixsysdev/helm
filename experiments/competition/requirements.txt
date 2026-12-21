@@ -1,0 +1,6 @@
+numpy==1.26.4
+scikit-learn==1.6.1
+torch==2.8.0
+transformers==4.52.3
+scipy==1.13.1
+reportlab==5.1.3
