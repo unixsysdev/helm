@@ -1,0 +1,54 @@
+.newStudy{margin-left:20px;color:var(--cool)}
+.links .newTest{color:var(--cool)}
+#policy .trial{background:radial-gradient(ellipse at 30% 26%,#0b33494a,transparent 58%),linear-gradient(145deg,#10233477,#0c192766)}
+.trial #resetTrial{margin:18px 0 0 auto}
+.policyGrid{display:grid;grid-template-columns:58% 38%;gap:4%;margin-top:42px}
+.policyGrid>div{min-width:0}
+.plotKey,.stops,.sliderLabel,.scoreRow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:12px/1.5 var(--mono);color:var(--muted)}
+.plotKey{gap:20px}
+.plotKey span:first-child,.trialLedger tr:first-child td:first-child{color:var(--cool)}
+.plotKey span:nth-child(2),.trialLedger tr:nth-child(2) td:first-child{color:var(--warm)}
+.plotKey span:before{content:"";display:inline-block;width:19px;border-top:2px solid currentColor;vertical-align:middle;margin-right:8px}
+.plotKey span:last-child:before{border-top-style:dashed}
+#policyPlot{width:100%;margin-top:14px;cursor:crosshair;touch-action:pan-y}
+#policyPlot svg{display:block;width:100%;overflow:visible}
+#policyPlot text{fill:#abbcce;font:12px var(--mono)}
+.sliderLabel,.stops{justify-content:space-between}
+#quotaValue{color:var(--cool);font-size:17px}
+#quota{width:100%;margin:6px 0 2px;accent-color:var(--cool);cursor:pointer}
+.stops button{padding:7px 0;color:var(--muted)}
+.stops button[aria-pressed=true],.stops button:hover{color:white}
+.trialLedger{padding:8px 0 0 4%}
+#trialDiff{margin:15px 0 7px;font:normal clamp(48px,5vw,75px)/.98 Instrument,serif;letter-spacing:-.03em}
+#trialUnits{color:#bed0df;font-size:14px}
+.trialLedger td{padding:9px 3px}
+.trialLedger td:first-child{font-family:Manrope}
+.trialLedger td:nth-child(2){color:var(--green)}
+.trialLedger td:nth-child(3){color:var(--red)}
+.trialLedger table{margin-bottom:8px}
+#trialScope{padding:16px 0 0;border-top:1px solid var(--line)}
+.decision{margin-top:28px;padding-top:24px;border-top:1px solid var(--line)}
+.decision>.bar{margin-bottom:24px;color:var(--cool)}
+.decision pre{font-size:13px;columns:2;column-gap:18px;margin:0;color:#8495a7;line-height:1.75;white-space:pre}
+.decision pre span{display:block;break-inside:avoid}
+.decision pre .onPath{color:var(--cool);background:#143244}
+.decision pre .ask{color:var(--txt)}
+.decision button:disabled{opacity:.42;cursor:default}
+.scoreRow{gap:17px;margin:18px 0 24px}
+.scoreRow b{display:block;font:20px/1.6 var(--mono);color:var(--txt)}
+.scoreRow span:first-child b{color:var(--green)}
+.scoreRow span:nth-child(2) b{color:var(--red)}
+@media(max-width:1099px){.newStudy{margin-left:0;display:block;margin-top:8px}.policyGrid{grid-template-columns:54% 43%;gap:3%}.decision pre{font-size:12px;columns:1;line-height:1.5}.trialLedger{padding-left:0}.trialLedger table{font-size:12px}}
+@media(max-width:870px){.policyGrid{display:block}.trialLedger{margin-top:24px}.trial #resetTrial{margin-left:0}.policyGrid{margin-top:25px}.decision pre{columns:2;font-size:13px}.trialLedger table{font-size:14px}}
+@media(max-width:530px){.decision pre{font-size:12px;columns:1}.plotKey,.stops,.sliderLabel label,#policyPlot text{font-size:10px}.plotKey{gap:10px}.plotKey span:before{width:11px;margin-right:4px}.trial #resetTrial{margin-top:12px}.trial .bar label{width:100%}.trial .bar select{font-size:14px}.scoreRow{gap:11px}.scoreRow b{font-size:16px}#trialCase{font-size:11px}#trialDiff{font-size:55px}.newStudy{margin-top:8px}}
+.swapHead{margin:50px 0 0;padding-top:45px;border-top:1px solid var(--line)}
+.swapHead h3{margin:12px 0 20px;font-size:clamp(28px,3vw,42px);line-height:1.19;font-weight:600;max-width:945px}
+.swapHead h3 em{font-weight:500;letter-spacing:-.02em;color:var(--cool)}
+.swapGrid{display:grid;grid-template-columns:45% 48%;gap:7%;margin:34px 0 25px}
+.swapGrid fieldset{margin:0 0 22px;padding:0;border:0;min-width:0}
+.swapGrid legend{margin:0 0 10px;padding:0;color:#d4dfeb;font-size:15px}
+#swapStat{font:46px/1.1 Instrument,serif;color:var(--cool);letter-spacing:-.025em}
+#swapNet{font:13px/1.6 var(--mono);color:#bfced9;margin-top:8px}
+#taskMix>div{grid-template-columns:128px 1fr 40px}
+@media(max-width:870px){.swapGrid{display:block}.swapGrid>div+div{margin-top:30px}}
+@media(max-width:530px){#taskMix>div{grid-template-columns:112px 1fr 30px}.swapHead{padding-top:30px;margin-top:30px}}
