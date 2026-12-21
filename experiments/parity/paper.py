@@ -72,7 +72,7 @@ c = canvas.Canvas(
     pagesize=A4,
     invariant=1,
 )
-c.setTitle("The Parity Trap | Curvature Lab, Sinorom")
+c.setTitle("The Parity Trap, revision 2 | Curvature Lab, Sinorom")
 c.setAuthor("Curvature Lab · Sinorom")
 
 
@@ -121,14 +121,14 @@ def end():
     txt(
         L,
         815,
-        "Working paper     /     21 December 2026     /     v1",
+        "Working paper     /     21 December 2026     /     v2",
         8.5,
         "UI",
         muted,
     )
     link(338, 815, "Demo", url, 8.5)
     link(382, 815, "Source and results", repo, 8.5)
-    txt(B, 815, f"{page:02d}   /   07", 8.5, "Mono", muted, "right")
+    txt(B, 815, f"{page:02d}   /   11", 8.5, "Mono", muted, "right")
     c.showPage()
 
 
@@ -221,10 +221,10 @@ def first():
     )
     y = 205
     para(
-        "<b>Abstract.</b> A neural program evaluator can score perfectly on longer inputs while applying the wrong operation at every step. We train tiny students on trees where the selected leaf is four edges from the root. Two Boolean rules fit all training answers. One copies the selected child. The other flips its bit at each node. A trained 16-parameter model realizes the second rule. It answers every tested 12-hop program correctly and every 13-hop program incorrectly. A bound on its eight learned conditional distributions proves this behavior for any selected path through 150 hops in exact arithmetic."
+        "<b>Abstract.</b> A neural program evaluator can score perfectly on longer inputs while applying the wrong operation at every step. We train tiny students on trees where the selected leaf is four edges from the root. Two Boolean rules fit all training answers. One copies the selected child. The other flips its bit at each node. A trained 16-parameter model realizes the second rule. It answers every tested 12-hop program correctly and every 13-hop program incorrectly. The rule holds on every path through 580 hops in exact arithmetic. We provide a counterexample at 581."
     )
     para(
-        "The example came from a test of whether curved composition improves depth extrapolation. That hypothesis missed our decision threshold. We then isolated the parity ambiguity, changed one operator at fixed tree shape and tested targeted changes to the training set. The example is selected for analysis. Its frequency and the aggregate geometry comparison are reported separately."
+        "Its average accuracy on balanced lengths equals chance. Its errors are predictable from the weights. In new tests, 50 of 144 three-symbol fits followed a three-cycle on every program. No ordinary four-symbol fit learned the predicted four-cycle. A separate schedule yielded one example. Directly teaching short operations repaired these synthetic tasks. The original curvature hypothesis missed its decision threshold."
     )
     y += 4
     rect(L, y, D, 162, ink)
@@ -256,7 +256,7 @@ def first():
         "In the first categorical sweep, 4 of 48 fits learned the full flipped table, all from one initialization. In a separate sweep of 24 new initializations across the same six data draws, 23 of 144 fits learned it. The original two deep conditions both had even selected paths. A single additional odd condition exposes an error they cannot detect."
     )
     para(
-        "<b>Scope.</b> The students receive the correct parse. The proof concerns a tied, categorical transition model. It makes no claim about the internal rule of Qwen or about arbitrary language reasoning.",
+        "<b>Scope.</b> Pages 8–11 give the new chance controls, nonbinary tests, exact limits and intervention. All students receive parsed trees. The proof concerns specific categorical models. It makes no claim about the internal rule of Qwen.",
         10.6,
     )
     end()
@@ -632,6 +632,260 @@ def methods():
     end()
 
 
-for page_fn in (first, design, comparison, theorem, intervention, teacher, methods):
+def chance():
+    global y
+    start(8, "REVISION 2   /   CHANCE", "7    Could this just be guessing?")
+    para(
+        "The pooled binary score is exactly chance on a balanced set of odd and even paths. Accuracy alone cannot answer the question. We froze the original categorical fit (draw 0, seed 307), predicted the full sequence from its weights, and then generated new tests. The prediction says which symbol the model will return for each leaf value and length, including every mistake."
+    )
+    sub("A test with constant tree height")
+    para(
+        "Every controlled tree has 16 leaves and maximum depth 15. A chain of forks has a side leaf at each step. Randomizing orientations and routing to a chosen leaf gives paths of 1 through 15 edges. We draw 120 unequal-label swap pairs per length, balanced over every ordered pair of distinct symbols. Within each pair, the operators, shape and multiset of leaf symbols stay fixed. All ordered trees are distinct within an alphabet."
+    )
+    para(
+        "The first 12 lengths contain whole periods for 2, 3 and 4 symbols. We use these for the chance comparison. The five-symbol comparison uses all 15. The original model gets 1,440 of 2,880 binary items correct on lengths 1–12, and both answers correct on 720 of 1,440 pairs. On all 15 lengths it scores 46.67% on both metrics because there are eight odd lengths."
+    )
+    table(
+        ["Guessing policy", "Item", "Both at K=2", "Both at K=3", "Both at K=4"],
+        [
+            ["Independent uniform", "1/K", "25.00%", "11.11%", "6.25%"],
+            ["Two distinct guesses", "1/K", "50.00%", "16.67%", "8.33%"],
+            ["Given both labels, random order", "1/2", "50.00%", "50.00%", "50.00%"],
+            ["One constant per length", "1/K", "0%", "0%", "0%"],
+        ],
+        [183, 55, 86, 86, 86],
+        row=18,
+    )
+    caption(
+        "Table 9. The first two joint rates are 1/K² and 1/[K(K−1)]. The third guesser gets privileged information. Its binary pair score equals the trained example’s average. A fixed guess depending on length alone cannot solve both programs."
+    )
+    sub("A different prediction at each length")
+    rect(L, y, D, 114, ink)
+    for i, r in enumerate(
+        [
+            one("chance/original"),
+            one("chance/runs", k=3, d=3, arm="fixed", draw=0, seed=2002),
+            one("chance/runs", k=4, d=4, arm="warm", draw=3, seed=2001),
+        ]
+    ):
+        txt(
+            L + 12,
+            y + 39 + i * 21,
+            ["Binary", "Ternary", "Four symbols"][i],
+            9.5,
+            "Bold",
+            "#f0f5ff",
+        )
+        for h in range(1, 13):
+            a = L + 96 + (h - 1) * 28
+            if not i:
+                txt(a + 10, y + 17, h, 8.5, "Mono", "#d3e2f5", "center")
+            z = float(r["item" + str(h)])
+            assert z in (0.0, 1.0)
+            rect(a, y + 27 + i * 21, 21, 14, "#dcff86" if z else "#e88972")
+        txt(
+            B - 12,
+            y + 39 + i * 21,
+            pct(r["balanced_item"]) + "%",
+            9.2,
+            "Bold",
+            "#ffffff",
+            "right",
+        )
+    txt(
+        L + 12,
+        y + 102,
+        "Hops 1–12    |    Green = 240 right    |    Orange = 240 wrong    |    Mean at right",
+        8.4,
+        "Mono",
+        "#edf2ff",
+    )
+    y += 124
+    caption(
+        "Figure 2. Three individual fits, including a four-symbol example from a separate schedule. The predicted symbol matched every program in each new battery. Prevalence is reported on page 9."
+    )
+    para(
+        "For independent fair binary guesses, matching the prespecified first 12 lengths item by item has probability 2 to the power −2,880. If each pair instead gets a fresh random orientation, it is 2 to the power −1,440. These are probabilities under two explicit guessing policies. They do not measure how often training finds a shortcut. On the same data the binary model loses 3.248 bits per answer versus 1 bit for uniform guesses. It is predictably overconfident.",
+        10.7,
+    )
+    caption(
+        "Both uniform policies assign equal marginal mass to each label. Log loss here uses the marginal probabilities for individual answers. The paired test provides a separate measure of joint success."
+    )
+    end()
+
+
+def cycles():
+    start(9, "REVISION 2   /   CYCLES", "8    Can a nonbinary network learn it?")
+    para(
+        "Let P be a permutation of the K symbols. A deterministic rule that applies P to the selected child returns P to the power L applied to the selected leaf after L hops. The rule agrees with copying on every input at length d exactly when its permutation order divides d. A full K-cycle therefore hides at multiples of K. If training paths have several lengths, the order must divide their greatest common divisor for agreement on every symbol. This is an existence result about deterministic rules."
+    )
+    sub("Test of learning from root targets")
+    para(
+        "We fit the unrestricted categorical student with 2K³ logits and no permutation constraint. Each condition uses six fresh data draws and 24 starts (2000–2023) with matched minibatches. Each draw contains 256 swap pairs on eight leaves with a selected path of length d, also the maximum depth. We use 320 Adam steps at 0.02 and 16 pairs per step, clip the gradient norm at one and evaluate the final weights. The primary new prediction was a four-cycle at d = 4 under ordinary training."
+    )
+    fields = [(2, 4), (3, 3), (4, 4), (5, 5), (3, 4), (5, 4)]
+    body = []
+    for k, d in fields:
+        r = one("chance/summary", k=k, d=d, arm="fixed")
+        body.append(
+            [
+                f"{k} / {d}",
+                r["identity"],
+                r["hidden"],
+                r["cycle"],
+                r["strong"],
+                pct(r["items"]),
+                pct(r["pairs"]),
+                pct(r["blind"]),
+            ]
+        )
+    table(
+        ["K / d", "Copy", "Hidden", "Cycle", "Verified", "Item %", "Pair %", "Blind %"],
+        body,
+        [49, 53, 64, 55, 67, 66, 66, 76],
+        row=19,
+        hilite=3,
+    )
+    caption(
+        "Table 10. Each line contains 144 fits. Hidden counts any nonidentity permutation compatible with d. Cycle is the subset with order K here. Verified additionally requires agreement with its prediction on all test programs. The final three columns average every fit, including failures. Item and pair scores average lengths 1–15. Blind uses random programs."
+    )
+    para(
+        "To classify a fit we require all 2K² local argmax entries to equal P of the selected child, with unique winners. We also try 32 fixed contexts at each length, varying just the selected leaf over all K values, and 1,024 random programs of maximum depth 4–13 with unconstrained routing. The full battery has 3,600 + 480K + 1,024 programs. At K = 3 and d = 3, 50 of 144 fits across 13 of the 24 starts followed a three-cycle everywhere. Three additional fits matched the local table yet failed somewhere on the battery."
+    )
+    sub("A failed prediction and a separate witness")
+    para(
+        "At K = 4 and d = 4, zero of 144 ordinary fits learned a four-cycle. A schedule control repeated the first four training pairs for 64 updates before 256 ordinary updates. One of 144 fits then learned the literal 0 → 1 → 2 → 3 → 0 rule and followed it on all 6,544 tests. The schedule control is an existence example. The primary prediction failed. We saw no five-cycle under ordinary training."
+    )
+    para(
+        "No shuffled-target fit passed the full-cycle verification for any condition. Six binary shuffled fits still matched the local flip table. Neither the 96 untrained initializations nor the shuffled controls establish a general chance model for optimization. Changing K also changes model size, and changing d may change the training shapes.",
+        10.6,
+    )
+    end()
+
+
+def boundary():
+    start(10, "REVISION 2   /   PROOF", "9    The shortest break in the rule")
+    para(
+        "The local maximum at every node need not determine the maximum after marginalizing many nodes. For three saved students we certify exactly when a counterexample first becomes possible. The target in this proof is the ideal permutation applied repeatedly. The task itself always asks for the original leaf value."
+    )
+    cert = json.loads((R / "chance/certificates.json").read_text())
+    body = []
+    for name, c in zip(
+        ["Binary · 0 / 307", "Ternary · 0 / 2002", "Four · 3 / 2001"], cert
+    ):
+        ex = c["exception"]
+        body.append(
+            [
+                name,
+                "".join(map(str, c["permutation"])),
+                c["margin_through"],
+                ex["length"],
+                ex["input"],
+                ex["rule"],
+                ex["winner"],
+            ]
+        )
+    table(
+        [
+            "Case · draw / seed",
+            "P",
+            "All through",
+            "First break",
+            "Leaf",
+            "Rule",
+            "Model",
+        ],
+        body,
+        [126, 53, 85, 79, 49, 49, 55],
+        row=19,
+    )
+    caption(
+        "Table 11. P lists images of symbols starting at zero. The first case was selected in the original study. The other cases are the first complete cycle at K = 3 in ordinary training and the only one at K = 4 in the schedule control. At the first binary and four-symbol breaks, the actual model answers the task correctly."
+    )
+    sub("Reduction to products of stochastic matrices")
+    para(
+        "Given the selected child, fixing the operator and sibling symbol gives one of 2K row-stochastic matrices M. For a distributed sibling the matrix is a convex combination. A path is therefore a mixture of products of extreme matrices. Each extreme product is a legal tree, formed by attaching one sibling leaf per step. A positive linear margin against every rival on all such products suffices for arbitrary finite sibling subtrees."
+    )
+    sub("Two exhaustive certificates")
+    para(
+        "For K = 2 or 3, start at each one-hot leaf and track a convex hull of reachable distributions. Map every vertex through each extreme matrix, then take the hull of the union. At grid scale S = 10¹⁴ we use entrywise lower matrix bounds with row deficit at most 2K/S. Round the first K−1 coordinates down to the grid and put residual mass in the last. The L1 error per step is at most 2(K−1)(2K+1)/S. Stochastic maps do not expand L1, and convex combinations preserve the bound. We require every vertex’s ideal-minus-rival gap to exceed the cumulative error. Integer orientation tests preserve the hull."
+    )
+    para(
+        "For K = 4, start each rival check with the nonnegative column 1 + e(target) − e(rival). Its expected value exceeds one precisely when the desired margin is positive. Multiply backwards, rounding down. Taking the componentwise minimum over matrices at each step relaxes the choices and gives a lower bound. If inconclusive, fix each possible next matrix from the output end and repeat the bound on the remaining prefix. All branches close with strict margins through 12 steps."
+    )
+    sub("Proving the exception")
+    para(
+        "At the next length we supply an explicit path. A downward product bounds each probability from below. Even assigning all missing mass to the strongest rival leaves the winning symbol strictly ahead. Each path is replayed with 80-digit arithmetic and the saved binary32 kernel. The certificates also pass at scale 10¹⁶ with a different exponential enclosure. The all-tree proof concerns exact arithmetic on the saved logits. Full paths and integer gaps are in results/chance/certificates.json.",
+        10.6,
+    )
+    caption(
+        "For each logit, a rational Taylor sum through term 64 and a geometric upper tail enclose the exponential on positive inputs. Inversion handles negative inputs. Dividing by an upper bound on the normalizer gives coordinate lower bounds. The second calculation rescales the exponent argument by 64 before taking a 64th power."
+    )
+    end()
+
+
+def remedy():
+    start(11, "REVISION 2   /   INTERVENTION", "10    Teaching the missing operation")
+    para(
+        "Can we repair the failure at fixed training budget? Replace K of 256 pairs by one-hop examples, cycling through unequal inputs and alternating the chosen side. Use the first 64 of 320 updates on these pairs, then 256 on the mixed set. This raised four-symbol strict accuracy from 2.53% to 96.28%. The paired gain was 93.75 points [88.92, 97.28]. The five-symbol, five-hop score reached only 5.58%. These short examples supply more direct information per label."
+    )
+    sub("Separate replication and controls")
+    para(
+        "We repeated the comparison on new draws, starts 3000–3023 and new test trees. Broad covers every unordered pair of unequal symbols with each operator, 12 pairs for four symbols and 20 for five. Swapping the two inputs exposes every off-diagonal transition. Each condition uses 256 pairs and 320 updates. Every percentage averages 144 fits, equally weighting the 15 selected path lengths."
+    )
+    body = []
+    for key, label in [
+        ("fixed", "Original length only"),
+        ("long", "Repeat long pairs first"),
+        ("sparse", "K one-hop pairs first"),
+        ("broad", "Full unequal coverage first"),
+        ("mixed", "Full coverage, mixed throughout"),
+        ("wrong", "Full coverage, wrong short labels"),
+        ("one_edge", "Full-size tree, one selected edge"),
+    ]:
+        body.append(
+            [label]
+            + [
+                pct(one("chance/control_summary", k=k, d=d, arm=key)["pairs"], 2)
+                for k, d in [(4, 4), (5, 4), (5, 5)]
+            ]
+        )
+    table(
+        ["Training schedule", "K=4, d=4", "K=5, d=4", "K=5, d=5"],
+        body,
+        [216, 92, 92, 96],
+        row=19,
+        hilite=4,
+    )
+    caption(
+        "Table 12. Both answers correct (%). The long control repeats the same number of original-length pairs during warm-up. Wrong shifts each short answer by one modulo K while retaining the correct long targets. The full-size control uses eight leaves, with an irrelevant seven-leaf branch and a single selected leaf."
+    )
+    para(
+        "Broad and the full-size one-edge control learned every correct local decision and solved every tested pair in all three settings. With K = d = 5, separating broad examples into a warm-up improved over mixed sampling by 47.93 points [36.17, 59.38]. With the deliberately wrong short labels and K = d, all 144 models in each setting instead followed a full cycle. This is an induced failure, distinct from spontaneous learning."
+    )
+    sub("Removing direct one-hop evidence")
+    para(
+        "A harder check keeps every tree at eight leaves. Half the pairs select paths of two or three edges, equally split. The first 64 updates use those 128 pairs. Pair accuracy reaches 45.59% at (4,4), 35.61% at (5,4) and 31.70% at (5,5). Matched long-path warm-ups achieve 2.09%, 0.99% and 0.96%. At (4,4), 111 of 144 mixed short-path fits still have a hidden permutation compatible with four. The complete repair depends on strong direct supervision here."
+    )
+    para(
+        "Intervals are percentiles from 10,000 paired resamples of the crossed draws and seeds, conditional on the test programs. The follow-up schedules are exploratory and reuse test sets within each block. This revision adds 8,208 trained records and 96 untrained controls. It does not establish a general fix for language models or a curvature advantage.",
+        10.6,
+    )
+    end()
+
+
+for page_fn in (
+    first,
+    design,
+    comparison,
+    theorem,
+    intervention,
+    teacher,
+    methods,
+    chance,
+    cycles,
+    boundary,
+    remedy,
+):
     page_fn()
 c.save()

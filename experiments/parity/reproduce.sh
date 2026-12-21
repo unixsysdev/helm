@@ -13,3 +13,4 @@ for stage in programs probes teacher_eval train parity route_stats stability boo
     "$py" -u "$stage.py"
   fi
 done
+PYTHON="$py" bash replay_chance.sh

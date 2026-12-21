@@ -1,6 +1,57 @@
 # The Parity Trap
 
-[Interactive experiment](https://unixsysdev.github.io/helm/parity/) · [Working paper](../../papers/The-Parity-Trap.pdf) · [Sinorom](https://sinorom.ro/)
+[Interactive experiment](https://unixsysdev.github.io/helm/parity/) · [Working paper · revision 2](../../papers/The-Parity-Trap-v2.pdf) · [Sinorom](https://sinorom.ro/)
+
+## Revision 2 · chance, nonbinary routing and the first exception
+
+[Try the chance controls](https://unixsysdev.github.io/helm/parity/#chance) · [Step through the first exception](https://unixsysdev.github.io/helm/parity/#limits) · [Compare repairs](https://unixsysdev.github.io/helm/parity/#teaching) · [Earlier PDF](../../papers/The-Parity-Trap.pdf)
+
+The binary counterexample scores 50% on equal numbers of even and odd paths. A uniform guesser has the same expected item accuracy. The conditional predictions differ. On new controlled trees of height 15, every binary answer matched the learned flip rule. The model was also severely miscalibrated. It lost 3.248 bits per answer on paths 1–12 compared with one bit for a uniform guess.
+
+Among ordinary fits, 50 of 144 three-symbol models followed a three-cycle on the entire fresh battery. Four-symbol training missed the primary prediction, with zero four-cycles out of 144. A schedule control yielded one verified four-cycle. Ordinary five-symbol training yielded none. Read [the local design](chance_plan.md), [later controls](followup_chance.md), and pages 8–11 of the [working paper](../../papers/The-Parity-Trap-v2.pdf) for denominators and limits.
+
+| Selected model | Alphabet | Training schedule | Guaranteed agreement with the shortcut | Shortest exception |
+|---|---:|---|---:|---:|
+| Original, draw 0 seed 307 | 2 | 4-hop, validation selected | 1–580 | 581 |
+| Draw 0 seed 2002 | 3 | 3-hop, final step | 1–100 | 101 |
+| Draw 3 seed 2001 | 4 | 4-hop, repeated four long pairs first | 1–12 | 13 |
+
+These thresholds are per-model results in exact arithmetic on the saved logits. They describe the first possible **departure from the shortcut**, which may restore the correct task answer. The first-bad paths specify a leaf followed by [operator, sibling symbol] steps in bottom-up order. Operator 0 wraps the current state on the left, operator 1 on the right. Every step attaches one real leaf as a sibling. The [full traces](results/chance/certificates.json) include integer lower bounds on probabilities, scaled by the indicated denominator.
+
+### Audit or reproduce the revision
+
+Use the CPU environment below. For an audit of the published files, run the three commands from this directory.
+
+```bash
+sha256sum --check --quiet SHA256SUMS
+python chance_verify.py --full
+python chance_audit.py
+```
+
+The first Python command rebuilds the trees and replays all 8,304 new records, including 96 untrained controls. It cross-checks the three paths with 80-digit arithmetic and the original PyTorch transition kernel. The second recomputes the all-tree bounds using a different exponential enclosure and a finer grid. The geometric search logic is shared. These are computational checks of this proof, not an external peer review.
+
+To retrain the revision alone, start with the original categorical weights and the original test trees. The output is written to a fresh directory. Set WORKERS to suit the CPU.
+
+```bash
+tmp=$(mktemp -d)
+mkdir -p "$tmp/results"
+cp *.py replay_chance.sh parity.json "$tmp"
+cp results/finite.npz "$tmp/results"
+WORKERS=8 bash "$tmp/replay_chance.sh"
+```
+
+The original fit file is used only to replay the frozen binary example. All other student weights are trained from fresh initializations or explicitly labeled untrained. The full reproduction script below runs both revisions. The demo reads saved metrics, without uploading inputs or running any model.
+
+### Files added in revision 2
+
+* `chance_data.py` generates duplicate-free ordered pairs. Test program order is 15 × 120 × 2 controlled programs, then 15 × 32 × K single-leaf interventions, then 1,024 random programs. Controlled paths use different labels, with all ordered distinct pairs balanced at every length. A program's selected length may be much shorter than the full tree.
+* `chance_fit.py` and `chance_stats.py` implement the fixed-budget comparison and permutation checks. See [summary](results/chance/summary.csv), [all runs](results/chance/runs.csv), [differences](results/chance/effects.csv) and [original example](results/chance/original.csv). A strong cycle must have all 2K² local decisions and every tested prediction consistent with one full K-cycle compatible with the training length. The permutation column lists images of 0 through K−1 in order. Preserve leading zeros as text. The witnesses CSV uses the simpler minimum-row product bound capped at 150. The separate certificates use the stronger exhaustive method.
+* `chance_control.py` tests the short-path curriculum on fresh data and seeds. See [the controls](results/chance/control_summary.csv). The wrong-label intervention supplies a shifted answer on every one-hop example. It forces a failure mode and must be distinguished from spontaneous learning. The 100% result uses strong supervision, covering every off-diagonal transition. `chance_bridge.py` repeats the comparison without one-hop evidence. See [those results](results/chance/bridge_summary.csv).
+* `chance_proof.py` bounds all possible selected paths. Binary and ternary cases use convex hulls with a conservative rounding allowance. The four-symbol case uses lower bounds on target-minus-rival margins, branching over the remaining matrix choices whenever the relaxation is inconclusive. The beam search only finds a candidate failing path. It plays no role in excluding shorter failures. Every exceptional output is certified against **all** rival symbols by allowing every bit of unassigned probability mass to favor the strongest rival.
+* `chance_web.py` rebuilds demo/cycles.js. The plots cover an integer number of complete cycles (1–12) and report the three chosen examples. Summary tables include every model and average scores over 1–15. All confidence intervals condition on the fixed test set, with draws and seeds resampled as crossed factors.
+
+## Original study
+
 
 A 16-logit recursive model returns the right answer on every tested 12-hop routing program and the wrong one on every 13-hop program. Its local operation flips the selected bit. Four flips in training and twelve in testing conceal the same error. See the [weight certificate](results/certificate.json) and [all initial categorical fits](results/finite.csv).
 
@@ -28,7 +79,7 @@ Use a fresh destination so the original measurements remain available. On a mult
 ```bash
 tmp=$(mktemp -d)
 mkdir -p "$tmp/results"
-cp *.py reproduce.sh "$tmp"
+cp *.py reproduce.sh replay_chance.sh "$tmp"
 cp results/teacher.npz results/probes.npz "$tmp/results"
 WORKERS=8 bash "$tmp/reproduce.sh"
 ```

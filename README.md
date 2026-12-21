@@ -1,12 +1,14 @@
 # The Parity Trap
 
-[Open the interactive study](https://unixsysdev.github.io/helm/parity/) · [Read the paper](papers/The-Parity-Trap.pdf) · [Run the audit](experiments/parity/) · [Sinorom](https://sinorom.ro/)
+[Open the interactive study](https://unixsysdev.github.io/helm/parity/) · [Read the paper](papers/The-Parity-Trap-v2.pdf) · [Run the audit](experiments/parity/) · [Sinorom](https://sinorom.ro/)
 
 **HELM, study 02** · Curvature Lab, a Sinorom project
 
 One 16-parameter model got every one of 256 answers right on 12-hop paths and every answer wrong on 13-hop paths. Its learned rule flipped the selected bit at every step. Training on four-hop routes hid the mistake.
 
-The demo lets you change a single operator in an actual test tree, inspect each of the 48 initial fits, and explore how four Qwen4 arithmetic mistakes propagate. The working paper gives a proof for one selected model and reports the full comparison with flat students. The geometric intervention missed our threshold for a reliable efficiency gain.
+[Revision 2](https://unixsysdev.github.io/helm/parity/#chance) tests the chance explanation. The selected binary model averaged 50%, yet the learned rule predicted each error. On independent test programs, 50 of 144 three-symbol fits followed a three-cycle everywhere. Ordinary four-symbol training missed our prediction. A separate schedule yielded one four-cycle.
+
+The [interactive proof](https://unixsysdev.github.io/helm/parity/#limits) shows the first possible departure from each selected model’s shortcut at 581, 101 or 13 steps. A separate [repair experiment](https://unixsysdev.github.io/helm/parity/#teaching) shows why the type of supervision matters. The original hyperbolic comparison missed the threshold for an efficiency gain.
 
 This branch keeps the earlier project below. The [default research branch](https://github.com/unixsysdev/helm/tree/curvature-lab) and [retrieval demo](https://unixsysdev.github.io/helm/) remain available.
 
