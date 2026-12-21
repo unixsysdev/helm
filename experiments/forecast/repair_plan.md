@@ -1,0 +1,23 @@
+# Failure Forecast · prospective repair test
+
+Curvature Lab · [sinorom.ro](https://sinorom.ro/) · 21 December 2026
+
+This extension uses the old test outcomes as development data. The first paper and two earlier forecast locks remain intact. We commit fresh programs, reference answers, scoring choices and forecasts on the existing branch before calling the models on these programs. This is a project checkpoint without external preregistration.
+
+## Question and decision
+
+For a single printed variable, can a policy trained on paired changes choose more helpful slices than a matched error forecaster? We value each fix at +1, each regression at −1 and either other transition at zero. Use the same frozen checkpoint and the same four-way next-digit readout for both versions. Observe both outcomes on every question. Offline decisions use one of those two outcomes, with no free choice of the better answer. There is no second model call in the simulated policy. A 50% budget means a cap expressed as an exact number of rewrites, independent of price or latency.
+
+The primary contrast is Qwen4 final accuracy for predicted net gain versus matched original error risk. Pool all 1,920 questions from the five familiar families. Each rule selects exactly 960. Success requires at least two percentage points in favor of gain and a positive lower endpoint of the paired 95% interval. A claim of improving over unconditional slicing also requires a positive lower endpoint against always slicing. Report absolute fixes, regressions, original and resulting accuracy. Better accuracy need not mean fewer regressions. Reserve all other contrasts for description. No selecting families by new scores.
+
+## Training and commitments
+
+* Use the 1,440 previously scored questions on five reasoning tasks for both fits, including both questions on every body. Fit Qwen4 and Qwen3 separately. Use the same P syntax features, including task labels, same training standardization and clipping, regularization C = 0.04, no tuning. A multinomial logistic model predicts fix, harm and no accuracy change. Rank by fix probability minus harm probability. The matched logistic model predicts original error only. Neither has fresh logits, reference outputs, pairs of answers or an interpreter as features.
+* Additional comparisons include an error model for each input form with subtracted probabilities, the earlier shallow P and leave-family-out forecasters, depth alone, historical mean net change by task, seeded random, expected uniform, always and never. Rank by one minus maximum four-digit softmax as a privileged post-call comparator. Include a hindsight upper bound from fixes alone. For any ties use descending seeded permutation in the forecast file and then stable order. No outcome-dependent tie resolution. Rank the stored 12-significant-digit scores, not hidden full-precision values.
+* Also report gain-only-if-positive with no quota, 25% and 75% quotas, task-specific half budgets, a within-family half budget, and performance outside copying. Report calibration of probabilities and check actual input token counts. Any other new comparisons are exploratory.
+
+## New evidence and uncertainty
+
+Generate six and eight rounds of interleaved assignments, compact and spaced. Each height h has active depths (h,h), (4,4), (1,h), (3,h−1), with lane order counterbalanced and jumps to the initial variable. Within each task, height, layout and depth cell use each of 12 unequal ordered answers once. Both questions use the same body. This tests interpolated and extrapolated heights while retaining the same grammar. Familiar families are copy, conditional, arithmetic, circular position and extrema. Separately pool 768 questions from two new operations, reflection 3−x and absolute distance from a digit. Their task indicators are all zero. Their historical task baseline is the global mean. These are two specific operations, not a population sample. Keep the two pools separate and assign budgets independently. Qwen3 is a descriptive replication with no new eligibility screen. Only copy passed its old reasoning gate.
+
+Use 10,000 paired resamples of entire programs with replacement within task, height, layout and depth cell, seed 122109. Keep both questions together and refit nothing. Reapply the same ranking and quota in each draw. Report percentile intervals for accuracy differences, conditional on the trained policies and the recorded calls. Intervals do not include model, batching, training or generator uncertainty. No discarding failures or replacing difficult questions. If a capture fails, log it and rerun that fixed input list. Do not extrapolate to arbitrary Python, free generation, other weights or monetary savings.
