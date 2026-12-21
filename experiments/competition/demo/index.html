@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Competing Computations · HELM 04 · Sinorom</title>
+<meta name="description" content="A Python program has three paths. Change one that Python never needs for its answer. Does Qwen change its mind? Explore a recorded experiment from Sinorom.">
+<meta name="theme-color" content="#061116">
+<link rel="canonical" href="https://unixsysdev.github.io/helm/competition/">
+<meta property="og:url" content="https://unixsysdev.github.io/helm/competition/">
+<meta property="og:title" content="Can a shortcut steal the answer? · Sinorom">
+<meta property="og:description" content="Three paths. One print statement. Change an irrelevant line and see the model’s recorded answer.">
+<meta property="og:image" content="https://unixsysdev.github.io/helm/competition/share.png">
+<meta property="og:image:alt" content="Three colored paths through a Python program, with a shortcut on one rival path.">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script><script defer src="map.js"></script><script defer src="study.js"></script>
+</head>
+<body>
+<header><nav class="wrap"><a class="brand" href="https://sinorom.ro/"><img src="mark.svg" width="38" height="38" alt=""><span>Curvature Lab<small>sinorom.ro ↗</small></span></a>
+<div class="links"><a href="#evidence">Results</a><a href="#comments">Comment test</a><a href="#inspect">Code</a><a href="#readout">Three queries</a><a class="pill" href="paper.pdf">Paper ↗</a></div></nav></header>
+<main>
+<section class="hero wrap" id="experiment">
+<div class="intro">
+<div class="eyebrow"><i></i> HELM 04 &nbsp; / &nbsp; COMPETING COMPUTATIONS</div>
+<h1>Can a shortcut<br><em>steal the answer?</em></h1>
+<p class="lead">Three paths carry a digit each. Python asks for <b class="target" id="asked"></b>. Change a different path and watch what <span id="modelName">Qwen4</span> predicts.</p>
+<div class="controls">
+<div class="micro">Give a shortcut to</div>
+<div class="choices" id="switch"><button data-side="base">Neither</button><button data-side="liveX">Rival X</button><button data-side="liveY">Rival Y</button></div>
+</div>
+<div class="scoreboard" aria-live="polite">
+<div class="outputs"><div><span>Python</span><strong id="gold"></strong></div><div><span id="modelOutput">Qwen4</span><strong id="guess"></strong></div><div><span>Result</span><strong id="status"></strong></div></div>
+<div id="digitBars" aria-label="Four possible digit scores"></div>
+<p class="micro">Relative weight among digits 0–3</p>
+</div>
+<div class="actions"><button id="next">Next program →</button><a href="#inspect">See code ↓</a><a href="#comments">Try comments ↓</a></div>
+</div>
+<div class="stage">
+<div class="stageTop"><span id="case"></span><div class="seg" id="models"><button data-model="q4">Qwen4</button><button data-model="q3">Qwen3</button></div></div>
+<div class="canvasWrap" id="scene"><canvas id="canvas" aria-hidden="true"></canvas><div id="mapAlt" class="sr"></div></div>
+<div class="stageBottom"><button id="resetView" aria-label="Reset path rotation">↺ &nbsp;Drag to rotate</button><button id="pause">Ⅱ Pause</button></div>
+<p class="micro" id="exampleNote"></p>
+</div>
+</section>
+<section class="wrap section" id="evidence">
+<div class="eyebrow">01 &nbsp; / &nbsp; DIRECTIONAL TEST</div>
+<h2>Follow the <em>wrong digit.</em></h2>
+<div class="two"><div><p>We asked for the same variable twice. First X could jump straight to its starting value. Then Y could. Every assignment still had the same value. Only the references changed.</p><p>We counted how often the top answer belonged to the rival with the shortcut and subtracted how often it belonged to the other rival. A score of zero means neither rival won more often.</p></div><div><p id="mainFinding" class="callout">Qwen4 chose the shortcut rival <strong>378 times</strong> and the ordinary rival <strong>104 times</strong>. The difference was 47.6 percentage points. Qwen3 showed only 1.4 points, with an interval spanning zero.</p><p class="fine">The main test uses 144 layouts. We swap the two rival digits in each layout, then try both shortcuts. The 576 answers are paired within layouts.</p></div></div>
+<div class="panel">
+<div class="row"><label>Checkpoint<select id="statModel"><option value="q4">Qwen4 · 35B A3B</option><option value="q3">Qwen3 · 0.6B</option></select></label><label>Operation<select id="op"><option value="copy">Variable copying</option><option value="reflect">Reflection · 3 − x</option></select></label><div class="micro" id="population"></div></div>
+<div id="segments"></div>
+<div class="legend" id="identities"></div>
+<div class="two checks"><div><h3>Which shortcut matters?</h3><div id="effects"></div><p class="fine">Shortcut rival minus other rival, in percentage points. Whiskers show paired 95% intervals. Select a row to inspect the intervention.</p></div><div id="condition"></div></div>
+<p class="fine" id="paired"></p>
+</div>
+</section>
+<section class="wrap section" id="inspect">
+<div class="eyebrow">02 &nbsp; / &nbsp; REPLAY THE CONTROL</div>
+<h2>Same values. <em>Different wiring.</em></h2>
+<div class="two"><p>The one-step shortcut and the unused shortcut contain the same tokens in different positions. Both repeat the starting name. Only one feeds the last assignment directly from the start.</p><p id="controlFinding" class="callout">Even when nothing read the shortcut, the Qwen4 preference was still <strong>39.4 points</strong>. Its sensitivity to a repeated name complicates a simple explanation based on path length.</p></div>
+<div class="panel">
+<div class="row"><label>Program<select id="program"></select></label><label>Rival<select id="competitor"><option value="X">X</option><option value="Y">Y</option></select></label><label>Checkpoint<select id="codeModel"><option value="q4">Qwen4</option><option value="q3">Qwen3</option></select></label><button class="pill" id="mirror">Swap rival digits ⇄</button></div>
+<div class="codeGrid">
+<div><div class="codeTitle">One-step shortcut</div><pre id="liveCode"></pre><div id="liveResult"></div></div>
+<div><div class="codeTitle">Unused shortcut</div><pre id="deadCode"></pre><div id="deadResult"></div></div>
+</div>
+<p class="fine">The highlighted lines exchange their right-hand sides. The target follows the teal lines. Neither version changes the correct answer.</p>
+<div class="actions"><button id="toMap">View these paths ↑</button><button id="another">Next program →</button></div>
+</div></section>
+<section class="wrap section" id="comments">
+<div class="eyebrow">03 &nbsp; / &nbsp; FRESH TEST · QWEN4</div>
+<h2>Change only <em>a comment.</em></h2>
+<div class="two"><p>All 18 assignments stay put. Before the print statement, add a Python comment with a single variable name. Python ignores it. What does Qwen4 do?</p><p class="callout">On 144 fresh programs, naming the target’s starting variable gave <strong>86 correct answers</strong>. Naming an unused letter gave <strong>50</strong>. Both comments cost the same number of tokens.</p></div>
+<div class="panel two commentPanel">
+<div><div class="row"><label>Program<select id="commentCase"></select></label><label>Where to take the name<select id="kind"><option value="root">Starting variable</option><option value="mid">Second update</option><option value="end">Final variable</option><option value="first">Start · comment at top</option></select></label></div>
+<p class="micro">Whose name goes in the comment?</p>
+<div class="choices" id="cbuttons"><button data-note="T">Target</button><button data-note="X">Rival X</button><button data-note="Y">Rival Y</button></div>
+<div id="commentLine"></div>
+<div id="commentChoice" aria-live="polite"></div><div class="actions"><button id="nextComment">Next program →</button></div>
+<p class="fine">The opening case is the first where all three choices follow the starting name. That happened on 22 of 144 programs. A late rival root drew 163 of 288 answers, versus 59 for the other rival.</p>
+</div>
+<div><div class="micro">Correct answers across 144 programs</div><div id="counts"></div><div class="micro">Same Python output for all 14 versions</div><pre id="commentCode"></pre></div>
+</div>
+<p class="fine">Naming a rival’s starting variable just before the question produced a 36.1-point preference [29.2, 43.4]. Moving that comment to the top gave 5.9 points [−0.7, 12.5]. A cue naming the correct starting variable assumes someone already knows which chain to follow.</p>
+<div class="actions"><a href="https://github.com/unixsysdev/helm/tree/591033d99cf4e56c1e007058b77adcd6d7413a46/experiments/competition/comments.md">Follow-up protocol ↗</a><a href="paper.pdf#page=5">Read the analysis ↗</a></div>
+</section>
+<section class="wrap section" id="readout">
+<div class="eyebrow">04 &nbsp; / &nbsp; SECONDARY TEST</div>
+<h2>What did the <em>question</em> change?</h2>
+<div class="two"><div><p>For each shortcut program we tried three print statements, one for each chain. A model can favor the same digit across all three questions. What happens if we subtract that shared preference?</p><p>For each digit, subtract its average raw score across the three questions. Then select the largest remaining score for each question. This uses all three calls and no reference answers.</p></div><div><div class="seg" id="queryModels"><button data-read="q4">Qwen4</button><button data-read="q3">Qwen3</button></div><div id="queryTable"></div><p class="fine" id="queryNote"></p></div></div>
+<div class="two inside"><div><h3>Inside Qwen3</h3><p>We swapped the outputs of four attention heads between the two rival shortcuts at the last input position. The requested variable stayed fixed. We chose the heads in a previous study.</p></div><div><p id="headResult" class="callout">Swapping those four heads shifted the relative score toward the other rival by <strong>0.20 logits</strong>. Swapping four comparison heads moved it 0.25 logits the opposite way. Neither swap improved accuracy.</p><p class="fine">This intervention tests those specific heads in Qwen3. We made no internal intervention on Qwen4.</p></div></div>
+</section>
+<section class="wrap section" id="record">
+<div class="eyebrow">05 &nbsp; / &nbsp; EVIDENCE AND LIMITS</div>
+<h2>Check <em>the record.</em></h2>
+<div class="two"><div><p>Two frozen models. 6,720 prompts each, plus 2,016 fresh Qwen4 comment prompts. Every program is generated and checked against Python. The four-way answer is the highest-scoring digit at a single position after the output comment.</p><p>Changing an unused line can reveal sensitivity to the prompt. It cannot identify a universal mechanism inside a language model. Results apply to these short programs, weights and inference settings.</p></div>
+<div><p>We published the design before collecting answers. After tokenization stopped the first attempt, we spaced two operators in the reflection test and froze the correction before the first forward pass.</p><p>All values on this page come from saved responses. The site runs locally in your browser and sends no prompts to a model.</p></div></div>
+<div class="actions"><a class="pill" href="paper.pdf">Working paper ↗</a><a href="https://github.com/unixsysdev/helm/tree/competing-computations/experiments/competition">Code and observations ↗</a><a href="https://github.com/unixsysdev/helm/tree/4a029262f0606a41de4bd9a9cc59ed007ecc740b/experiments/competition">Frozen design ↗</a><a href="../forecast/">Previous experiment ↗</a></div>
+</section>
+</main><footer><div class="wrap"><a href="https://sinorom.ro/">Curvature Lab · A Sinorom Project · sinorom.ro ↗</a><span>HELM 04 · Static replay</span><a href="#experiment">Back to top ↑</a></div></footer>
+</body></html>

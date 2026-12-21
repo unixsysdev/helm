@@ -1,3 +1,15 @@
+# Competing Computations
+
+**HELM 04** · Curvature Lab, a Sinorom project · [sinorom.ro](https://sinorom.ro/)
+
+[Move the shortcut](https://unixsysdev.github.io/helm/competition/) · [Change only a comment](https://unixsysdev.github.io/helm/competition/#comments) · [Paper](papers/Competing-Computations.pdf) · [Code and all results](experiments/competition/)
+
+Three variable chains, one print statement. Changing a rival reference left every Python value unchanged. On the primary test Qwen4 picked the shortcut rival 378 times and the other rival 104 times out of 576 trials. Qwen3 showed little directional preference. A fresh test also found that the name in a Python comment can redirect Qwen4’s answer.
+
+The [frozen inputs](https://github.com/unixsysdev/helm/tree/4a029262f0606a41de4bd9a9cc59ed007ecc740b/experiments/competition) and [separate follow-up](https://github.com/unixsysdev/helm/tree/591033d99cf4e56c1e007058b77adcd6d7413a46/experiments/competition) preserve the design timeline. The results are specific to these generated programs and model checkpoints. All inference ran locally. The public demo uses recorded scores.
+
+---
+
 # Failure Forecast
 
 [Interactive demo](https://unixsysdev.github.io/helm/forecast/) · [Working paper](papers/Failure-Forecast.pdf) · [Code, predictions and audit](experiments/forecast/) · [sinorom.ro](https://sinorom.ro/)
