@@ -1,3 +1,17 @@
+# Failure Forecast
+
+[Interactive demo](https://unixsysdev.github.io/helm/forecast/) · [Working paper](papers/Failure-Forecast.pdf) · [Code, predictions and audit](experiments/forecast/) · [Sinorom](https://sinorom.ro/)
+
+**HELM Study 03** · Curvature Lab, a Sinorom project
+
+We published two sets of predictions before running the corresponding questions through local Qwen checkpoints. On Qwen4, a source-only predictor identified the failure in 360 of 429 programs with one wrong answer. Choosing the longer variable chain nearly matched it. On a harder second test the scores were 67.2% and 67.0%. The evidence for predicting errors beyond dependency depth remains weak.
+
+The demo lets you choose which print statement fails, inspect the 720-program grid, and compare code rewrites that corrected 281 answers and broke 90. A separate Qwen3 experiment tests the influence of four attention heads.
+
+[Initial forecast](https://github.com/unixsysdev/helm/tree/31251436e34adb3f3124d8a5415b6d1d54b290ca/experiments/forecast) · [Second forecast](https://github.com/unixsysdev/helm/tree/6e323241cd6a6cf3c39d9c3b7e316471d488fd13/experiments/forecast)
+
+---
+
 # The Parity Trap
 
 [Open the interactive study](https://unixsysdev.github.io/helm/parity/) · [Read the paper](papers/The-Parity-Trap.pdf) · [Run the audit](experiments/parity/) · [Sinorom](https://sinorom.ro/)
