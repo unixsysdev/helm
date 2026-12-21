@@ -144,6 +144,32 @@ class Smoke(unittest.TestCase):
                 corpus.sample("example"), (["A B", "c", "d"], ["x", "y", "y"], 2)
             )
 
+    def test_pipeline_imports(self):
+        import importlib
+
+        for module in (
+            "characters",
+            "dense",
+            "embed",
+            "export",
+            "features",
+            "grid",
+            "hubs",
+            "lookup",
+            "math_checks",
+            "origin",
+            "origin_pack",
+            "origin_stats",
+            "pair",
+            "precise",
+            "replacement",
+            "replacement_stats",
+            "score",
+            "threshold",
+        ):
+            with self.subTest(stage=module):
+                importlib.import_module(module)
+
     def test_shell_identity(self):
         import torch
 

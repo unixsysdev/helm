@@ -8,7 +8,8 @@ import torch
 from torch.nn.functional import normalize
 
 from estimate import write
-from train import OUT, RUN, SEEDS, SETS, W, d2, encode, load_file, sp
+from corpus import OUT
+from train import RUN, SEEDS, SETS, W, d2, encode, load_file, sp
 
 
 def loss_grad(x, t, k):
