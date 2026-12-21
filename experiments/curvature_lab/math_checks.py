@@ -7,8 +7,8 @@ import numpy as np
 import torch
 from torch.nn.functional import normalize
 
-from estimate import write
 from corpus import OUT
+from estimate import write
 from train import RUN, SEEDS, SETS, W, d2, encode, load_file, sp
 
 
