@@ -1,6 +1,6 @@
 # The Parity Trap
 
-[Open the interactive study](https://unixsysdev.github.io/helm/parity/) · [Read the paper](papers/The-Parity-Trap-v2.pdf) · [Run the audit](experiments/parity/) · [Sinorom](https://sinorom.ro/)
+[Open the interactive study](https://unixsysdev.github.io/helm/parity/) · [Read the paper](papers/The-Parity-Trap.pdf) · [Run the audit](experiments/parity/) · [Sinorom](https://sinorom.ro/)
 
 **HELM, study 02** · Curvature Lab, a Sinorom project
 

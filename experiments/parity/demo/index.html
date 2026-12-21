@@ -79,7 +79,8 @@
 </section>
 <section class="wrap section" id="runs"><div class="eyebrow">04 &nbsp; / &nbsp; EXAMINE THE RUNS</div>
 <h2>How often <em>did it happen?</em></h2>
-<div class="grid"><div><p>The opening example is a selected failure. Four of 48 categorical models learned to flip the selected bit at all eight entries of their rule tables. All four shared one initialization. Most learned to copy.</p>
+<div class="grid"><div><p>The opening result comes from draw 0, seed 307. This model got 256 of 256 answers right at 12 hops and 0 of 256 right at 13 hops. Four of the 48 models learned the flip rule. All four shared the same initialization.</p>
+<p class="fine"><a class="skipNew" href="routing-answers.csv" download>Download the 512 programs and answers (CSV) ↓</a></p>
 <p>Choose a training draw and a seed below. Each column in the plot tests 128 pairs of new programs with 16 leaves. A pair counts only if both answers are right.</p></div>
 <div class="picker"><div class="row"><label for="draw">Training draw<select id="draw"></select></label><label for="seed">Seed<select id="seed"></select></label><button class="ghost" id="mean" aria-pressed="false">Mean of 48</button></div><div id="fitlabel" aria-live="polite"></div></div></div>
 <div class="plot"><div class="chartHead"><span>Strict pair accuracy</span><span>128 pairs per depth</span></div><div id="bars"></div><div class="chartFoot">Selected path length in hops</div></div>

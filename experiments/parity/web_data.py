@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import numpy as np
+
 from programs import HERE, R, value
 
 
@@ -48,6 +49,73 @@ def oracle():
             counts[-1].append(int(hit.reshape(-1, 2).all(1).sum()))
     assert counts[0] == [108, 43, 16] and counts[-1] == [256] * 3
     return dict(cells=cells, counts=counts)
+
+
+def export_opening_case(out):
+    """Check individual answers separately from the published strict pair metric."""
+    runs = read("finite")
+    [index] = [
+        i
+        for i, r in enumerate(runs)
+        if (r["task"], r["draw"], r["seed"], r["odd"]) == ("route", "0", "307", "0")
+    ]
+    with np.load(R / "finite.npz") as f:
+        pred = f["extra"][index]
+    tests = json.loads((HERE / "parity.json").read_text())["test"]
+
+    def expression(t):
+        if isinstance(t, int):
+            return str(t)
+        op, left, right = t
+        return f"({expression(left)},{expression(right)})[{op}]"
+
+    rows = []
+    offset = 0
+    for name, trees in tests.items():
+        scores = pred[offset : offset + len(trees)]
+        offset += len(trees)
+        if name not in ("12", "13"):
+            continue
+        assert len(trees) == 256
+        for i, (tree, actual) in enumerate(zip(trees, scores, strict=True)):
+            node = tree
+            depth = 0
+            while isinstance(node, list):
+                node = node[1 + node[0]]
+                depth += 1
+            assert depth == int(name) and node == value(tree, "route")
+            right = int(node == actual)
+            assert right == int(depth == 12)
+            rows.append(
+                [
+                    0,
+                    307,
+                    depth,
+                    1 + i // 2,
+                    1 + i % 2,
+                    node,
+                    int(actual),
+                    right,
+                    expression(tree),
+                ]
+            )
+    assert len(rows) == 512 and offset == len(pred)
+    with (out / "routing-answers.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator="\n")
+        writer.writerow(
+            [
+                "draw",
+                "seed",
+                "hops",
+                "pair",
+                "member",
+                "correct_bit",
+                "model_bit",
+                "is_correct",
+                "program",
+            ]
+        )
+        writer.writerows(rows)
 
 
 def payload():
@@ -114,6 +182,7 @@ if __name__ == "__main__":
 
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "demo"
     out.mkdir(exist_ok=True)
+    export_opening_case(out)
     d = payload()
     print(d["fits"])
     print(d["quartets"][0]["pred"])

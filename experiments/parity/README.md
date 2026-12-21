@@ -1,10 +1,12 @@
 # The Parity Trap
 
-[Interactive experiment](https://unixsysdev.github.io/helm/parity/) · [Working paper · revision 2](../../papers/The-Parity-Trap-v2.pdf) · [Sinorom](https://sinorom.ro/)
+[Interactive experiment](https://unixsysdev.github.io/helm/parity/) · [Current working paper](../../papers/The-Parity-Trap.pdf) · [Sinorom](https://sinorom.ro/)
+
+The [512 individual answers](demo/routing-answers.csv) reproduce the opening result for draw 0, seed 307. Each row gives the executable routing expression, correct bit and saved prediction. The 256 programs at each length form 128 swap pairs. Run `python web_data.py` to regenerate the CSV and check all 512 answers.
 
 ## Revision 2 · chance, nonbinary routing and the first exception
 
-[Try the chance controls](https://unixsysdev.github.io/helm/parity/#chance) · [Step through the first exception](https://unixsysdev.github.io/helm/parity/#limits) · [Compare repairs](https://unixsysdev.github.io/helm/parity/#teaching) · [Earlier PDF](../../papers/The-Parity-Trap.pdf)
+[Try the chance controls](https://unixsysdev.github.io/helm/parity/#chance) · [Step through the first exception](https://unixsysdev.github.io/helm/parity/#limits) · [Compare repairs](https://unixsysdev.github.io/helm/parity/#teaching) · [Archived revision 1](../../papers/The-Parity-Trap-v1.pdf)
 
 The binary counterexample scores 50% on equal numbers of even and odd paths. A uniform guesser has the same expected item accuracy. The conditional predictions differ. On new controlled trees of height 15, every binary answer matched the learned flip rule. The model was also severely miscalibrated. It lost 3.248 bits per answer on paths 1–12 compared with one bit for a uniform guess.
 
