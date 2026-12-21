@@ -1,10 +1,33 @@
 # Failure Forecast · HELM Study 03
 
-[Try the interactive study](https://unixsysdev.github.io/helm/forecast/) · [Working paper](../../papers/Failure-Forecast.pdf) · [Sinorom](https://sinorom.ro/)
+[Try the interactive study](https://unixsysdev.github.io/helm/forecast/) · [Working paper](../../papers/Failure-Forecast.pdf) · [sinorom.ro](https://sinorom.ro/)
 
 Which of two questions about the same Python program will a model get wrong? We saved our pre-call predictions in two Git checkpoints before evaluating their respective deep queries. This branch carries the scored outcomes, activation experiments and static replay.
 
 **The main result is a limit.** On five eligible Qwen4 families, the learned predictor called 360 of 429 split decisions. The simple rule that picks the longer chain got the equivalent of 357 after giving half credit to ties. In a tougher follow-up, the two ranked 67.2% and 67.0% correctly. Equal-depth accuracy was statistically compatible with chance. Removing irrelevant lines changed the model’s actual accuracy from 58.5% to 71.8% with 281 fixes and 90 regressions. Copying drove most of the net gain.
+
+## Revision 2 · selective repair
+
+[Explore the new test](https://unixsysdev.github.io/helm/forecast/#policy) · [Frozen forecasts](https://github.com/unixsysdev/helm/tree/adb2e8713e0d2bd9209ca7589310a85c510e7d61/experiments/forecast) · [Plan](repair_plan.md) · [First edition](../../papers/Failure-Forecast-v1.pdf)
+
+Which 960 of 1,920 fresh questions should we trim? Using the first edition’s observations for training, we predicted both error risk and the net benefit of shortening each input. A fix counts +1, a regression −1. Both policies use the same source features. The two versions were scored separately for every fresh question. We selected neither model nor task using these results.
+
+| Qwen4 on five familiar tasks | Edits | Fixed | Broken | Correct | Accuracy | Input tokens |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | 0 | 0 | 0 | 910 | 47.40% | 212,736 |
+| Error risk | 960 | 313 | 72 | 1,151 | 59.95% | 160,364 |
+| Expected gain | 960 | 355 | 50 | 1,215 | 63.28% | 159,351 |
+| Always trim | 1,920 | 502 | 134 | 1,278 | 66.56% | 86,712 |
+
+The primary contrast was +3.33 percentage points [1.98, 4.64]. This cleared the frozen threshold. Always trimming was more accurate than either half-budget rule and used fewer tokens. With no quota, [trimming on any positive estimate](results/repair_positive.csv) led trimming all by four answers (+0.21 points [−0.10, 0.52]). On 768 questions from two new operations the comparison with risk reversed to −1.30 points [−2.60, −0.13]. Qwen3 results are descriptive because only copying passed its earlier reasoning screen.
+
+**Where the advantage came from.** In an exploratory swap, using the gain rule’s task counts with the risk rule’s ordering recovered 60 of the 64 extra correct answers. Swapping in the opposite order gave a different intermediate result. Averaging over both orders attributes 55 to allocating edits across tasks and nine to ranking within tasks. This is a decomposition of the measured policy difference. Neither component identifies a mechanism inside a language model.
+
+* [All pre-call scores](results/repair_forecasts.csv), [immutable input hashes](results/repair_lock.json), [paired choices](results/repair_observed.csv), [policy results](results/repair_policies.csv) and [paired intervals](results/repair_contrasts.csv).
+* [Calibration](results/repair_calibration.csv) uses bin −1 for the entire pool and bins 0–9 for probability deciles of fixed width. [Allocation](results/repair_allocation.csv) includes expected corrections at the same task counts under random within-task selection. [Swap analysis](results/repair_swap.csv) crosses task allocation with item ranking. [Batch sensitivity](results/repair_batch.csv) checks 224 programs selected without looking at outcomes. The batch comparison changes both batch size and the surrounding prompts.
+* Program and side indices start at zero. Each row of repair.json gives two questions. Each NPZ logit array has dimensions 2,688 × 2 × 4 in program and side order, original then trimmed, digits zero through three. Token counts are unpadded. Both versions are available for offline scoring. The confidence rule would require an additional original call on edited items. Budget refers to edit count.
+* The new generators and selectors are in repair_inputs.py and repair_policy.py. Regenerate the entire analysis with the replay command below, or run `bash repair_replay.sh` for this extension only. `python repair_audit.py` checks the saved forecasts and explorer without writing results. The SHA-256 manifest covers the shipped copy. Numerical variation is possible on different hardware.
+* To recollect the new observations, copy this directory to a fresh destination, omitting only results/q4_repair.npz, results/q3_repair.npz and results/repair_batch.npz. Keep the original training files, published lock and other observations. With the local model environment below, run `bash repair_run.sh q4`, `bash repair_run.sh q3`, `bash repair_batch.sh`, then `bash repair_replay.sh` there. The first call compiles the helper used by the batch test. The first edition’s recapture.sh remains specific to that earlier collection. A fresh capture can change answers. Retain the published record for comparison.
 
 ## Evidence trail
 
@@ -21,6 +44,7 @@ Use CPython 3.12.12 on Linux, NumPy 1.26.4, SciPy 1.13.1 and scikit-learn 1.6.1.
 sha256sum --quiet -c SHA256SUMS
 python -m pip install numpy==1.26.4 scipy==1.13.1 scikit-learn==1.6.1
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python verify.py --browser
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python repair_audit.py
 ```
 
 To recompute tables in a separate directory, run
@@ -31,7 +55,7 @@ cp -r . "$tmp/"
 bash "$tmp/replay.sh"
 ```
 
-The replay checks both forecast manifests, re-creates the inputs, recomputes probabilities from calibration logits and tests the browser data. It uses saved model observations for all treatment and intervention analyses. The last-position copy states permit probe refitting with the CPU PyTorch build via `python probes.py` and `python layer_control.py`. The paper is generated by `python paper.py output.pdf` with ReportLab 5.1.3 and Liberation fonts. Set LIBERATION_DIR if necessary. Prose and examples describe the archived run and should be rechecked for any new experiment.
+The replay checks all three forecast manifests, re-creates the inputs, recomputes probabilities from calibration logits and tests the browser data. It uses saved model observations for all treatment and intervention analyses. The last-position copy states permit probe refitting with the CPU PyTorch build via `python probes.py` and `python layer_control.py`. The paper is generated by `python paper.py output.pdf` with ReportLab 5.1.3 and Liberation fonts. Set LIBERATION_DIR if necessary. Prose and examples describe the archived run and should be rechecked for any new experiment.
 
 ## Recollect observations locally
 

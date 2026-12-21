@@ -2,19 +2,21 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Failure Forecast · HELM 03 · Sinorom</title>
-<meta name="description" content="Two questions, one Python program. Which answer will Qwen4 get wrong? Replay a prediction recorded before the model ran.">
+<meta name="description" content="Which answer will Qwen4 get wrong? Find out whether predicting the benefit of an edit can help a frozen model on fresh Python programs.">
 <meta name="theme-color" content="#070f18">
 <link rel="canonical" href="https://unixsysdev.github.io/helm/forecast/">
 <meta property="og:url" content="https://unixsysdev.github.io/helm/forecast/">
 <meta property="og:title" content="Which print fails? · Sinorom Curvature Lab">
-<meta property="og:description" content="We published 2,016 predictions before running Qwen4 on the deep tests. Can you spot the mistake?">
+<meta property="og:description" content="Predict a Qwen4 failure. Then try spending the same 960 edits two different ways and see why the answers change.">
 <meta property="og:image" content="https://unixsysdev.github.io/helm/forecast/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta property="og:image:alt" content="Two paths through the same Python program. One Qwen4 answer is wrong.">
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
 <script defer src="data.js"></script><script defer src="trace.js"></script><script defer src="study.js"></script>
+<link rel="stylesheet" href="repair.css">
+<script defer src="repair-data.js"></script><script defer src="repair.js"></script>
 </head>
 <body><header><nav class="wrap"><a class="brand" href="https://sinorom.ro/"><img src="mark.svg" width="38" height="38" alt=""><span>Curvature Lab<small>sinorom.ro ↗</small></span></a>
-<div class="links"><a href="#evidence">Results</a><a href="#depth">Depth test</a><a href="#repair">Repairs</a><a href="#heads">Inside Qwen3</a><a class="pill" href="paper.pdf">Paper ↗</a></div></nav></header>
+<div class="links"><a href="#evidence">Results</a><a class="newTest" href="#policy">Selective repair</a><a href="#repair">Repairs</a><a href="#heads">Inside Qwen3</a><a class="pill" href="paper.pdf">Paper ↗</a></div></nav></header>
 <main>
 <section class="hero wrap" id="play">
 <div class="intro">
@@ -28,7 +30,7 @@
 </div>
 <div class="after" aria-live="polite" id="feedback"></div>
 <div class="tools"><button id="next">Next case →</button><button id="reveal">Show result</button><span id="tally"></span></div>
-<a class="under" href="#evidence">See all 720 programs ↓</a>
+<a class="under" href="#evidence">See all 720 programs ↓</a><a href="#policy" class="under newStudy">New · Try the repair test ↓</a>
 </div>
 <div class="visual"><div class="bar"><span id="case"></span><div class="seg"><button id="picture" aria-pressed="true">Trace</button><button id="raw" aria-pressed="false">Code</button></div></div>
 <div class="graph" id="graph"><canvas id="canvas" aria-hidden="true"></canvas><div id="program"></div><pre id="source" hidden></pre></div>
@@ -72,8 +74,69 @@
 <div class="grid edits"><div><div class="bar" id="initial"></div><pre id="codeBefore"></pre></div><div><div class="bar" id="final"></div><pre id="codeAfter"></pre></div></div>
 <p id="truth" class="fine"></p></div>
 </section>
+<section class="wrap section" id="policy">
+<div class="eyebrow"><i></i> 04 &nbsp; / &nbsp; NEW TEST &nbsp; · &nbsp; SELECTIVE REPAIR</div>
+<h2>Which edits <em>actually help?</em></h2>
+<div class="grid">
+<div><p>Suppose you can shorten only half the prompts. You could pick the questions a model is most likely to miss. But a hard question can stay hard after the edit.</p>
+<p>We trained a second predictor on both versions of earlier programs. It estimates the chance of a fix and subtracts the chance of breaking a correct answer. We published both rankings before collecting any new responses.</p></div>
+<div><p class="callout" id="trialFinding">With 960 edits, expected gain beat error risk by <strong>64 correct answers</strong>. It fixed 42 more mistakes and broke 22 fewer correct answers. Trimming all 1,920 prompts still scored higher and used fewer tokens.</p>
+<p class="fine">The main test uses 1,920 Qwen4 questions on 960 fresh programs. For each question we recorded the model’s answer to both versions. Every edit preserved the correct Python output.</p></div></div>
+<div class="atlas trial">
+<div class="bar">
+<label>Checkpoint<select id="trialModel"><option value="q4">Qwen4 · 35B A3B</option><option value="q3">Qwen3 · 0.6B</option></select></label>
+<label>Questions<select id="trialPool"><option value="familiar">Five familiar tasks</option><option value="noncopy">Exclude copying</option><option value="new">Two new operations</option><optgroup label="Individual tasks"><option value="copy">Variable copy</option><option value="choice">Conditional</option><option value="sum">Arithmetic</option><option value="position">Circular position</option><option value="extrema">Min / max</option><option value="reflect">Reflection</option><option value="distance">Absolute distance</option></optgroup></select></label>
+<label>Compare net gain with<select id="trialRule"><option value="risk">Error risk</option><option value="family">Task average</option><option value="gap">Two risk models</option><option value="depth">Longer path</option><option value="P">Earlier forecast</option><option value="transfer">Transfer</option><option value="random">Seeded random</option><option value="confidence">Low confidence*</option></select></label>
+<button id="resetTrial" class="under">Reset main test ↺</button>
+</div>
+<div class="policyGrid">
+<div>
+<div class="plotKey"><span>Net gain</span><span id="trialCompare">Error risk</span><span>Uniform average</span></div>
+<div id="policyPlot"></div>
+<div class="sliderLabel"><label for="quota">Share of questions trimmed</label><output id="quotaValue" for="quota"></output></div>
+<input type="range" min="0" max="100" step="1" value="50" id="quota">
+<div class="stops"><button data-q="0">None</button><button data-q="25">25%</button><button data-q="50">Half</button><button data-q="75">75%</button><button data-q="100">All</button></div>
+</div>
+<div class="trialLedger">
+<div class="eyebrow" id="trialN"></div>
+<div id="trialDiff" aria-live="polite"></div>
+<div id="trialUnits"></div>
+<table aria-label="Results at the chosen budget"><thead><tr><th>Rule</th><th>Fixed</th><th>Broke</th><th>Accuracy</th></tr></thead><tbody id="trialRows"></tbody></table>
+<p class="fine" id="trialCost"></p>
+</div>
+</div>
+<p class="fine" id="trialScope"></p>
+<div class="decision">
+<div class="bar"><span id="trialCase"></span><button class="pill" id="nextTrial">Next disagreement →</button></div>
+<div class="grid">
+<div><p id="trialWhy"></p><div class="scoreRow" id="trialScores"></div><p id="trialResult"></p><p class="fine">Highlighted lines feed the printed variable. Faded lines disappear in the trimmed prompt. A fix changes an incorrect answer to a correct one. A regression does the reverse.</p></div>
+<pre id="trialCode" aria-label="Source program with retained lines highlighted"></pre>
+</div>
+</div>
+</div>
+<p class="fine">Each line shows accuracy over every question in the selected group. Drag the slider to change how many get trimmed. The dashed line averages random choices. The two endpoints leave no decision to make. *Confidence needs the original model call. The other rankings were frozen in advance.</p>
+<p class="fine"><strong>Without a quota</strong>, trimming whenever expected gain was positive selected 1,864 of 1,920 familiar Qwen4 questions. It got four more answers right than trimming all, a difference of 0.21 points [−0.10, 0.52]. That small lead is uncertain.</p>
+<div class="swapHead">
+<div class="eyebrow">EXPLORATORY CHECK &nbsp; / &nbsp; QWEN4 · FIVE FAMILIAR TASKS</div>
+<h3>Most of the difference came from <em>where the edits went.</em></h3>
+<p class="wide">We gave the risk predictor the same number of edits per task as the gain predictor. We kept its own ranking inside each task. That recovered <strong>60 of the 64</strong> extra correct answers. Try swapping the two decisions independently.</p>
+<div class="swapGrid">
+<div>
+<fieldset id="slots"><legend>1 &nbsp; Who divides the 960 edits among tasks?</legend>
+<div class="seg"><button data-slots="risk" aria-pressed="false">Risk</button><button data-slots="gain" aria-pressed="true">Gain</button><button data-slots="equal" aria-pressed="false">Equal shares</button></div></fieldset>
+<fieldset id="pick"><legend>2 &nbsp; Who ranks questions within each task?</legend>
+<div class="seg"><button data-pick="risk" aria-pressed="true">Risk</button><button data-pick="gain" aria-pressed="false">Gain</button></div></fieldset>
+<div id="swapStat" aria-live="polite"></div><div id="swapNet"></div>
+</div>
+<div><div class="bar">Edits per task &nbsp; / &nbsp; 384 questions each</div><div class="hbars" id="taskMix"></div>
+<p class="fine">The risk rule spent 275 edits on circular position. The gain rule spent eight. On this task, trimming every prompt fixed 44 answers and broke 40.</p></div>
+</div>
+<p class="fine">If each task gets 192 edits, the advantage falls to 13 correct answers, or 0.68 points [−0.47, 1.72]. On two new operations, reflection and absolute distance, the gain rule trailed risk by 1.30 points [−2.60, −0.13]. This test provides little evidence that it can consistently pick better questions within a task.</p>
+</div>
+<div class="sourceLine"><a href="https://github.com/unixsysdev/helm/tree/adb2e8713e0d2bd9209ca7589310a85c510e7d61/experiments/forecast">Frozen forecasts ↗</a><a href="https://github.com/unixsysdev/helm/blob/failure-forecast/experiments/forecast/results/repair_policies.csv">All policy results ↗</a><a href="paper.pdf#page=9">Read the experiment ↗</a></div>
+</section>
 <section class="wrap section" id="heads">
-<div class="eyebrow">04 &nbsp; / &nbsp; CAUSAL TEST &nbsp;·&nbsp; QWEN3 0.6B</div>
+<div class="eyebrow">05 &nbsp; / &nbsp; CAUSAL TEST &nbsp;·&nbsp; QWEN3 0.6B</div>
 <h2>Change four <em>attention heads.</em></h2>
 <div class="grid"><div><p>We used the shallow copying programs to choose four heads in the smaller Qwen3 model. We then replaced their outputs at the final prompt position with the corresponding signals from the other question.</p>
 <p>The answer scores moved toward the other question’s digit. Four comparison heads from the same layers had a different effect. This is a local intervention on Qwen3. The larger Qwen4 model was tested separately.</p>
@@ -82,7 +145,7 @@
 </div>
 <div><div class="bar">All 448 heads · 28 layers × 16 heads</div><div class="heat" id="heat"></div><div id="headCaption" aria-live="polite"></div><p class="fine">The grid shows estimated influence from calibration gradients. Cyan outlines mark the selected heads. Gold outlines mark controls. Select a square to see its layer, head and estimated effect.</p></div></div>
 </section>
-<section class="wrap section"><div class="eyebrow">05 &nbsp; / &nbsp; LIMITS &amp; RECORD</div>
+<section class="wrap section"><div class="eyebrow">06 &nbsp; / &nbsp; LIMITS &amp; RECORD</div>
 <h2>What qualified <em>for testing?</em></h2>
 <p class="wide">We first tested 96 single-step questions per family, per checkpoint. At least 80% had to be correct for a family to enter the main comparison. Direct lookup was a separate positive control. All questions restrict the next token to digits 0–3.</p>
 <div id="gate"></div>

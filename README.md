@@ -1,10 +1,12 @@
 # Failure Forecast
 
-[Interactive demo](https://unixsysdev.github.io/helm/forecast/) · [Working paper](papers/Failure-Forecast.pdf) · [Code, predictions and audit](experiments/forecast/) · [Sinorom](https://sinorom.ro/)
+[Interactive demo](https://unixsysdev.github.io/helm/forecast/) · [Working paper](papers/Failure-Forecast.pdf) · [Code, predictions and audit](experiments/forecast/) · [sinorom.ro](https://sinorom.ro/)
 
 **HELM Study 03** · Curvature Lab, a Sinorom project
 
-We published two sets of predictions before running the corresponding questions through local Qwen checkpoints. On Qwen4, a source-only predictor identified the failure in 360 of 429 programs with one wrong answer. Choosing the longer variable chain nearly matched it. On a harder second test the scores were 67.2% and 67.0%. The evidence for predicting errors beyond dependency depth remains weak.
+**Revision 2 · [Selective repair](https://unixsysdev.github.io/helm/forecast/#policy).** With 960 edits for 1,920 fresh questions, predicting the benefit of trimming earned 64 more correct Qwen4 answers than predicting error risk. Most of the difference came from how edits were divided among tasks. Trimming every question was still more accurate and used fewer tokens. The advantage over risk reversed on two new operations. [Frozen predictions](https://github.com/unixsysdev/helm/tree/adb2e8713e0d2bd9209ca7589310a85c510e7d61/experiments/forecast) · [Protocol](experiments/forecast/repair_plan.md) · [First edition](papers/Failure-Forecast-v1.pdf)
+
+In the first edition we published two sets of predictions before running the corresponding questions through local Qwen checkpoints. On Qwen4, a source-only predictor identified the failure in 360 of 429 programs with one wrong answer. Choosing the longer variable chain nearly matched it. On a harder second test the scores were 67.2% and 67.0%. The evidence for predicting errors beyond dependency depth remains weak.
 
 The demo lets you choose which print statement fails, inspect the 720-program grid, and compare code rewrites that corrected 281 answers and broke 90. A separate Qwen3 experiment tests the influence of four attention heads.
 
@@ -14,7 +16,7 @@ The demo lets you choose which print statement fails, inspect the 720-program gr
 
 # The Parity Trap
 
-[Open the interactive study](https://unixsysdev.github.io/helm/parity/) · [Read the paper](papers/The-Parity-Trap.pdf) · [Run the audit](experiments/parity/) · [Sinorom](https://sinorom.ro/)
+[Open the interactive study](https://unixsysdev.github.io/helm/parity/) · [Read the paper](papers/The-Parity-Trap.pdf) · [Run the audit](experiments/parity/) · [sinorom.ro](https://sinorom.ro/)
 
 **HELM, study 02** · Curvature Lab, a Sinorom project
 

@@ -1,0 +1,5 @@
+pool,batch,n,correct,changed_before,changed_after,gain,risk,all
+familiar,8,320,153,0,0,203,189,217
+familiar,4,320,145,31,39,195,188,217
+new,8,128,45,0,0,52,55,60
+new,4,128,48,18,25,56,58,58

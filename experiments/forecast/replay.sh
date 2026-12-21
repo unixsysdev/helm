@@ -16,3 +16,6 @@ export OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 OMP_NUM_THREADS=1 PYTHONDONTWRIT
 "$py" -c 'from placement import analyze; analyze()'
 "$py" public.py
 "$py" verify.py --browser
+if [[ -f results/repair_lock.json ]]; then
+    bash repair_replay.sh
+fi

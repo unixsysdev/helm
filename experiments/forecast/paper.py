@@ -70,7 +70,7 @@ c = canvas.Canvas(
     pagesize=A4,
     invariant=1,
 )
-c.setTitle("Failure Forecast, revision 1 | Curvature Lab, Sinorom")
+c.setTitle("Failure Forecast, revision 2 | Curvature Lab, Sinorom")
 c.setAuthor("Curvature Lab · Sinorom")
 
 
@@ -119,14 +119,14 @@ def end():
     txt(
         L,
         815,
-        "Working paper     /     21 December 2026     /     v1",
+        "Working paper     /     21 December 2026     /     v2",
         8.5,
         "UI",
         muted,
     )
     link(338, 815, "Demo", url, 8.5)
     link(382, 815, "Source and results", repo, 8.5)
-    txt(B, 815, f"{page:02d}   /   08", 8.5, "Mono", muted, "right")
+    txt(B, 815, f"{page:02d}   /   12", 8.5, "Mono", muted, "right")
     c.showPage()
 
 
@@ -232,7 +232,12 @@ def abstract():
     start(1, "PROSPECTIVE TEST", "")
     txt(L, 114, "Failure Forecast", 43, "Strong")
     txt(
-        L, 146, "Can a program reveal which question a model will miss?", 17, "UI", teal
+        L,
+        146,
+        "Predicting errors and choosing which inputs to simplify",
+        17,
+        "UI",
+        teal,
     )
     txt(
         L,
@@ -285,21 +290,28 @@ def abstract():
     )
     y += 179
     caption(
-        "Figure 1. Both questions use the same assignments. The forecast receives no test answer, target logits or hidden activations. A tied ranking earns half. The first and second tests have different mixtures of active lengths."
+        "Figure 1. Both questions use the same assignments. The original forecast receives no test answer, target logits or hidden activations. A tied ranking earns half. The first and second tests have different mixtures of active lengths."
     )
-    sub("A stronger result from changing the input")
+    sub("Choosing which inputs to simplify")
     para(
-        "Keeping only the assignments required for the printed variable raised Qwen4 accuracy from 58.5% to 71.8% on 1,440 individual questions. It fixed 281 answers and broke 90. Variable copying contributed 129 of the 191 net corrections. This transformation uses the known structure of simple, side-effect-free programs."
+        "Trimming irrelevant assignments on 1,440 Qwen4 questions fixed 281 answers and broke 90. We used those paired observations to predict the benefit of editing new inputs. On a third prospective test with 1,920 fresh questions and 960 edits, predicted benefit beat predicted error risk by 3.33 percentage points [1.98, 4.64]."
     )
     para(
-        "<b>Scope.</b> These tests rank digits 0–3 at a fixed completion position. A separate attention intervention is confined to the smaller model. We do not establish a general error detector, a universal neural mechanism or a hyperbolic advantage.",
-        10.7,
+        "Most of the difference came from dividing edits among task types. Trimming all inputs still scored higher and used fewer tokens. On two new operations, the advantage over risk reversed. Pages 9–12 report the decision rule, the controls and a swap that separates task allocation from question ranking.",
+        10.9,
     )
-    sub("Where this fits")
     para(
-        "Predicting model success has precedents in self-assessment and hidden-state probes (Kadavath et al., 2022 and Lugoloobi et al., 2026). Our narrower question is how much a source-only predictor adds over a dependency count on matched inputs. Pages 3–4 show the two time-ordered tests. Pages 5–7 separate input edits, head interventions and readouts.",
-        10.7,
+        "<b>Scope.</b> We score digits 0–3 on synthetic programs. We find no reliable hyperbolic advantage. The third test concerns constrained allocation, without establishing a general error detector or a deployment benefit.",
+        10.6,
     )
+    link(
+        L,
+        y + 8,
+        "Revision 2     /     Jump to the selective repair experiment online",
+        url + "#policy",
+        9,
+    )
+    y += 17
     end()
 
 
@@ -656,7 +668,7 @@ def limits():
     global y
     start(8, "AUDIT", "7    Reproduction and limits")
     para(
-        "Two public Git checkpoints preserve the predictions and code. We balanced synthetic inputs with a reference interpreter and withheld deep model outcomes from both forecasting steps. The first file contains five methods for each of three checkpoints. The second uses the same Qwen4 P fit. Both can be recomputed without the target model from saved calibration logits. The design record and commit order support an audit. They do not constitute independent preregistration or peer review."
+        "Two public Git checkpoints preserve the initial forecasts. Page 9 adds a third checkpoint for selective repair. We balanced synthetic inputs with a reference interpreter and withheld deep model outcomes from both forecasting steps. The first file contains five methods for each of three checkpoints. The second uses the same Qwen4 P fit. The first two use saved calibration logits. The design record and commit order support an audit. They do not constitute independent preregistration or peer review."
     )
     link(
         L,
@@ -736,6 +748,289 @@ def limits():
     end()
 
 
-for f in (abstract, setup, forecast, stress, repair, intervention, geometry, limits):
+third_hash = "adb2e8713e0d2bd9209ca7589310a85c510e7d61"
+
+
+def policy(rule, pool="familiar", tag="q4", quota=50):
+    if rule in ("positive", "all", "never", "ceiling"):
+        quota = ""
+    return one("repair_policies", model=tag, pool=pool, rule=rule, quota=quota)
+
+
+def delta(ref="risk", pool="familiar", tag="q4", quota=50):
+    return one("repair_contrasts", model=tag, pool=pool, reference=ref, quota=quota)
+
+
+def effect(r):
+    return f"{float(r['adv']) * 100:+.2f}  {band(r, places=2)}"
+
+
+def design():
+    global y
+    start(9, "REPAIR TEST  /  DESIGN", "8    Which questions should we trim?")
+    para(
+        "We can now ask a different question about the 90 regressions on page 5. If we could trim only half of a fresh set, should we select the most error-prone prompts or the ones expected to benefit most? We turned the old test into training data and published new predictions before collecting the new responses."
+    )
+    link(
+        L,
+        y + 9,
+        "Repair checkpoint     /     adb2e87     /     2,688 questions per checkpoint",
+        commit(third_hash),
+        9.2,
+    )
+    y += 23
+    sub("Learning from both versions of a question")
+    para(
+        "For each checkpoint we used its 1,440 paired observations from the five original Qwen4 families. A fix changes a wrong answer to a correct one. A regression, labeled harm, does the reverse. The third class pools both-right and both-wrong outcomes, including switches between wrong digits. One fix offsets one harm."
+    )
+    box("Expected gain = Pr(fix | source) − Pr(harm | source)")
+    para(
+        "With an exact quota, sorting by true expected gain maximizes expected correct answers. Swapping a selected item with a higher-gain unselected item improves the expected total by their difference, assuming no interaction across items. This argument concerns the true probabilities. We test estimated ones."
+    )
+    para(
+        "A three-class logistic regression estimates these transitions. The matched binary regression predicts error on the original input. Both use the same path features P, training rows, standardization, clipping and inverse regularization C = 0.04. A second estimate subtracts separately fitted trimmed risk from original risk. We fit on old responses only. The new predictions use the source and task label. They require no execution or model call."
+    )
+    sub("Frozen decisions on new programs")
+    para(
+        "We generated 960 familiar-task programs and 384 more for two new operations. Each has two queries. Six or eight rounds replace five or seven. With h rounds, active depths are (h,h), (4,4), (1,h) or (3,h−1). Within each task, height, spacing and depth cell we use all 12 unequal ordered answer pairs. Python verified both versions for all 2,688 questions. We logged 5,376 prompts per model. The calls processed 419,952 input tokens on Qwen4 and 400,080 on Qwen3."
+    )
+    para(
+        "The primary comparison selects 960 of 1,920 familiar Qwen4 questions per rule. Break score ties with a frozen permutation. Require a gain of at least two percentage points over matched risk with a positive lower 95% bound. Compare separately with trimming all. For each of 10,000 resamples, draw whole programs within cells and reapply the quota without refitting. Only the comparison with matched risk is primary. Other contrasts are descriptive."
+    )
+    sub("Relation to earlier methods")
+    caption(
+        "We use backward program slicing on a restricted grammar. Ranking by expected gain is a constrained allocation problem. The separate risk fits resemble a two-model treatment estimator. Here we can directly query both versions, so neither response needs imputation."
+    )
+    for label, href in [
+        ("Weiser (1984). Program Slicing.", "https://doi.org/10.1109/TSE.1984.5010248"),
+        (
+            "Kitagawa and Tetenov (2018). Who Should Be Treated?",
+            "https://doi.org/10.3982/ECTA13288",
+        ),
+        (
+            "Künzel et al. (2019). Metalearners for estimating heterogeneous treatment effects.",
+            "https://doi.org/10.1073/pnas.1804597116",
+        ),
+    ]:
+        link(L, y + 8, label, href, 8.9)
+        y += 13
+    end()
+
+
+def policy_test():
+    global y
+    start(10, "REPAIR TEST  /  RESULTS", "9    One budget, two ways to spend it")
+    para(
+        "At half coverage, the gain rule fixed 42 more answers and broke 22 fewer than the matched error predictor. Together these changes account for 64 additional correct answers across all 1,920 questions. We count every question, including those answered correctly in both forms or incorrectly in both."
+    )
+    box("Gain minus risk     +3.33 points     95% interval  [1.98, 4.64]")
+    items = [
+        ("Original input", "never"),
+        ("Uniform expectation", "uniform"),
+        ("Longest path", "depth"),
+        ("Low confidence*", "confidence"),
+        ("Earlier P", "P"),
+        ("Leave-family-out P", "transfer"),
+        ("Fitted error risk", "risk"),
+        ("Historical task mean", "family"),
+        ("Two fitted risks", "gap"),
+        ("Predicted net gain", "gain"),
+        ("All positive scores", "positive"),
+        ("Trim everything", "all"),
+    ]
+    body = []
+    for name, k in items:
+        r = policy(k)
+        body.append(
+            [
+                name,
+                *[
+                    f"{int(float(r[z])):,}"
+                    for z in ("selected", "fix", "harm", "correct")
+                ],
+                pct(r["accuracy"], 2),
+                f"{int(float(r['tokens'])):,}",
+            ]
+        )
+    table(
+        ["Decision rule", "Edits", "Fixes", "Harms", "Right", "Acc. %", "Tokens"],
+        body,
+        [145, 50, 48, 48, 52, 55, 72],
+        row=17.8,
+        size=9.6,
+        hilite=10,
+    )
+    caption(
+        "Table 9. Fresh familiar tasks, Qwen4. Net gain is the primary rule. The uniform row averages random allocations. *Confidence needs the original forward pass. Token totals count one selected input per question, excluding any extra call. Other rankings use source features or task labels."
+    )
+    sub("What cleared the threshold?")
+    para(
+        "The point estimate cleared two points and the lower bound exceeded zero. The gain rule also led the task mean by 1.46 points [0.47, 2.45]. Its lead over subtracting two separately fitted risks was only 0.68 points [−0.05, 1.41]. These data support targeting expected improvement under the stated quota. They do not establish an advantage specific to the three-class model."
+    )
+    sub("The budget changes the answer")
+    para(
+        "At 25% coverage the difference versus risk was +6.72 points [5.62, 7.81]. At 75% it was +0.625 points [−0.42, 1.61]. Trimming every input beat the half-budget gain rule by 3.28 points [1.82, 4.74] and used 72,639 fewer input tokens. A quota on the number of edits can have a very different cost from a quota on tokens."
+    )
+    para(
+        "Trimming on any positive gain score selected 1,864 questions. Its four-answer lead over trimming all was uncertain (+0.21 points [−0.10, 0.52]). Hindsight could recover all 502 fixes while avoiding all 134 harms, for 73.54%. That ceiling requires observing the answers first.",
+        10.7,
+    )
+    end()
+
+
+def swap_test():
+    global y
+    start(11, "REPAIR TEST  /  DIAGNOSTIC", "10    Which part of the rule worked?")
+    para(
+        "The gain rule spent 336 edits on copying and eight on circular position. The risk rule spent 226 and 275. On circular position the model often failed, yet trimming all 384 questions bought only four net corrections. A predictor can recognize difficulty and still spend its edits poorly."
+    )
+    body = []
+    for k in qualified:
+        g, r = [
+            one("repair_allocation", model="q4", pool="familiar", rule=rule, task=k)
+            for rule in ("gain", "risk")
+        ]
+        v = policy("all", k)
+        body.append(
+            [
+                names[k],
+                r["selected"],
+                g["selected"],
+                r["net"],
+                g["net"],
+                v["fix"],
+                v["harm"],
+            ]
+        )
+    table(
+        ["Task", "Risk n", "Gain n", "Risk net", "Gain net", "All fixes", "All harms"],
+        body,
+        [125, 54, 54, 62, 62, 60, 67],
+        row=19,
+        size=9.6,
+    )
+    caption(
+        "Table 10. The first two numeric columns divide the 960 edits. Net is fixes minus harms under each allocation and ranking. The last two columns show what happened when every question in a task was trimmed."
+    )
+    sub("Swap the allocations while holding the rankings fixed")
+    para(
+        "After seeing the primary outcome, we crossed the two decisions. Take each policy’s counts by task. In each task, allocate exactly that many edits using either score. The four combinations reuse the same logged responses. They require no new fitting or model calls."
+    )
+    rect(L, y, D, 130, ink)
+    txt(L + 15, y + 20, "NET CORRECTIONS     /     960 EDITS", 9, "Mono", "#d9e7ef")
+    for j, k in enumerate(["risk", "gain"]):
+        txt(
+            L + 252 + j * 138,
+            y + 41,
+            ["Risk ranking", "Gain ranking"][j],
+            10,
+            "Bold",
+            "#ffffff",
+            "center",
+        )
+    for i, alloc in enumerate(["risk", "gain"]):
+        baseline = y + 49 + i * 36
+        txt(
+            L + 15,
+            baseline + 20,
+            ["Risk counts", "Gain counts"][i],
+            10.5,
+            "UI",
+            "#ffffff",
+        )
+        for j, k in enumerate(["risk", "gain"]):
+            rec = one(
+                "repair_swap", model="q4", pool="familiar", allocation=alloc, ranking=k
+            )
+            v = int(rec["net"])
+            rect(
+                L + 187 + j * 138, baseline, 130, 31, "#24465d" if not i else "#155c5b"
+            )
+            txt(
+                L + 252 + j * 138,
+                baseline + 21,
+                f"+{v}",
+                14,
+                "Bold",
+                "#ffffff",
+                "center",
+            )
+    y += 141
+    caption(
+        "Figure 2. Holding the risk ranking fixed and changing only the task counts raises net corrections from 241 to 301, recovering 60 of the 64 additional answers. Reversing the order of the swaps gives a different intermediate value."
+    )
+    para(
+        "Averaging the two swap orders assigns (60 + 50)/2 = 55 of the 64 extra answers to task allocation, or 2.86 points [1.64, 4.06]. Within-task ranking accounts for the remaining nine, or 0.47 points [−0.16, 1.04]. This is an exploratory decomposition of the measured difference, not a causal explanation of the model."
+    )
+    para(
+        "With the planned equal budget of 192 edits per task, gain beat risk by 13 answers, or 0.68 points [−0.47, 1.72]. Excluding copying and reallocating across the four remaining tasks gave +2.93 points [1.37, 4.43]. The pooled effect is not confined to copying, but evidence for better ranking within a task remains weak.",
+        10.9,
+    )
+    end()
+
+
+def transport():
+    global y
+    start(12, "REPAIR TEST  /  LIMITS", "11    Does the advantage travel?")
+    para(
+        "We held out two operations from both repair fits. Reflection maps a digit x to 3 − x. Absolute distance maps it to abs(x − v) for a constant digit v. Their task indicators are all zero. The same grammar, scoring rule and edit are used throughout. We assign a separate half budget in each row."
+    )
+    body = []
+    for tag, title in [("q4", "Qwen4"), ("q3", "Qwen3")]:
+        for pool, lab in [("familiar", "Familiar"), ("new", "New")]:
+            a = [
+                pct(policy(k, pool, tag)["accuracy"], 2)
+                for k in ("never", "risk", "gain", "all")
+            ]
+            body.append([title, lab, *a, effect(delta("risk", pool, tag))])
+    table(
+        ["Model", "Tasks", "Before", "Risk", "Gain", "All", "Gain − risk [95%]"],
+        body,
+        [60, 69, 55, 47, 50, 48, 140],
+        row=21,
+        size=9.6,
+        hilite=1,
+    )
+    caption(
+        "Table 11. Accuracy (%) and paired differences in percentage points on 1,920 familiar or 768 new questions. Gain and Risk each trim half of the inputs. The All column reports unconditional trimming. The Qwen4 familiar-task contrast is primary."
+    )
+    sub("Transfer depends on the checkpoint")
+    para(
+        "The Qwen4 advantage reversed on the two new operations. Gain fixed 88 and harmed 41. Risk fixed 92 and harmed 35. Trimming all gave 396 correct answers, compared with 338 for gain. These operations are a specific challenge within the same generator, not evidence about real-world code."
+    )
+    para(
+        "Qwen3 showed the opposite sign on the new operations. On familiar tasks its 255-answer lead over risk depended heavily on task allocation. Gain selected all 384 copying questions and risk selected 16. The two-risk strategy scored 53.70%, close to gain at 53.91%. Only copying passed the earlier Qwen3 screen. These comparisons are secondary, with no adjustment for multiple tests."
+    )
+    sub("Probabilities and numerical sensitivity")
+    para(
+        "On familiar Qwen4 prompts the mean forecast was 19.74% for fixes and 5.97% for harms. The observed rates were 26.15% and 6.98%. On the two new tasks the predicted harm rate was 4.28% versus 9.77% observed. The model underestimated the frequency of changes. A useful ordering need not give reliable individual probabilities."
+    )
+    para(
+        "We repeated both forms of the first two shuffled programs in each design cell in batches of four. Of 320 familiar questions, 31 original predictions and 39 trimmed predictions changed from the main batch-eight run. Reapplying the half budget on this subset gave gain a lead of 14 correct answers in the original run and seven in the repeat. Batch size and neighboring inputs changed together. The paired intervals condition on a single capture."
+    )
+    sub("Implications")
+    para(
+        "For these pure programs, trimming every input costs fewer tokens and beats both half-budget rules across the five familiar tasks. Where edits are scarce, the first decision is how to divide them across tasks. A future test could fix task budgets on new code and measure the cost of finding a valid slice. Arbitrary programs can contain side effects or exceptions that make this transformation invalid."
+    )
+    link(L, y + 9, "Interactive budget and allocation replay", url + "#policy", 9.1)
+    link(L + 223, y + 9, "Scores, calibration and resampling code", repo, 9.1)
+    y += 18
+    end()
+
+
+for f in (
+    abstract,
+    setup,
+    forecast,
+    stress,
+    repair,
+    intervention,
+    geometry,
+    limits,
+    design,
+    policy_test,
+    swap_test,
+    transport,
+):
     f()
 c.save()
