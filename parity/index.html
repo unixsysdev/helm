@@ -8,20 +8,21 @@
 <meta property="og:type" content="website"><meta property="og:title" content="The Parity Trap · Sinorom Curvature Lab"><meta property="og:description" content="A tiny network learned the wrong rule perfectly. Switch one operator and watch the error appear.">
 <meta property="og:url" content="https://unixsysdev.github.io/helm/parity/"><meta property="og:image" content="https://unixsysdev.github.io/helm/parity/share.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <meta property="og:image:alt" content="A traced computation with 100 percent accuracy at depth 12 and zero at depth 13 for one trained model.">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=2">
 <script defer src="evidence.js"></script><script defer src="scene.js"></script><script defer src="study.js"></script>
+<script defer src="cycles.js"></script><script defer src="revision.js"></script>
 </head>
 <body>
 <header><nav class="wrap"><a class="brand" href="https://sinorom.ro/"><img src="mark.svg" width="38" height="38" alt=""><span>Curvature Lab<small>A SINOROM PROJECT ↗</small></span></a>
-<div class="links"><a href="#runs">All 48 fits</a><a href="#proof">Proof</a><a href="#errors">Qwen4</a><a href="https://github.com/unixsysdev/helm/tree/parity-trap/experiments/parity">GitHub ↗</a><a class="pill" href="paper.pdf">Read paper ↗</a></div></nav></header>
+<div class="links"><a href="#chance">Chance test</a><a href="#limits">Proof</a><a href="#teaching">Repair</a><a href="https://github.com/unixsysdev/helm/tree/parity-trap/experiments/parity">GitHub ↗</a><a class="pill" href="paper.pdf">Paper v2 ↗</a></div></nav></header>
 <main>
 <section class="hero wrap">
-<div class="intro"><div class="eyebrow"><i></i> HELM &nbsp; / &nbsp; STUDY 02 &nbsp;·&nbsp; ROUTING</div>
+<div class="intro"><div class="eyebrow"><i></i> HELM &nbsp; / &nbsp; STUDY 02 &nbsp;·&nbsp; REVISION 2</div>
 <h1>The parity<br><em>trap.</em></h1>
 <p class="lead">One tiny network got all 256 answers right on 12-hop paths. At 13 hops it got <strong>every answer wrong.</strong></p>
 <p class="caption">It learned to flip a bit at every step. An even number of flips hides the mistake. Change one switch in this tree and watch it appear.</p>
 <div class="controls"><div class="switch" aria-label="Select path"><button id="even" aria-pressed="true">4 hops</button><button id="odd" aria-pressed="false">5 hops</button></div><button id="swap" class="ghost">⇄ &nbsp;Swap bits</button></div>
-<div class="case"><b>Draw 0 · Seed 307</b> &nbsp; / &nbsp; <span id="case"></span> <button class="next" id="next" aria-label="Next held-out tree">Next tree →</button></div>
+<div class="case"><b>Draw 0 · Seed 307</b> &nbsp; / &nbsp; <span id="case"></span> <button class="next" id="next" aria-label="Next held-out tree">Next tree →</button></div><a class="skipNew" href="#chance">Was it just chance? Try the new tests ↓</a>
 </div>
 <div class="stage">
 <canvas id="tree" tabindex="0" aria-label="Rotatable three-dimensional tree. Arrows rotate. The selected path glows and each numbered node shows the model’s preferred bit."></canvas>
@@ -40,7 +41,43 @@
 <div id="observation"></div>
 <details><summary>See the actual Python expression</summary><code id="python"></code><p>The index at each fork picks a child. The demo uses bits 0 and 1. The prompts for Qwen used digits 1 and 2.</p></details>
 </div></section>
-<section class="wrap section" id="runs"><div class="eyebrow">02 &nbsp; / &nbsp; EXAMINE THE RUNS</div>
+<section class="wrap section" id="chance">
+<div class="eyebrow">02 &nbsp; / &nbsp; REVISION 2 &nbsp;·&nbsp; NEW TESTS</div>
+<h2>Was it <em>just guessing?</em></h2>
+<div class="grid">
+<div><p>Half the binary answers were correct. A coin can do that. But we could use the trained weights to predict which answers would be wrong on new programs.</p>
+<p>Keep the tree at 16 leaves and maximum depth 15. Change how far the selected value travels. Each bar shows 240 new answers. The dashed line marks the expected score for an independent uniform guess.</p></div>
+<div>
+<div class="row dose alphabet" role="group" aria-label="Choose a trained example"><button data-k="2">2 symbols</button><button data-k="3">3 symbols</button><button data-k="4">4 symbols</button></div>
+<div id="pattern"></div>
+<div class="chartHead"><span>Selected path length</span><span id="caseAvg"></span></div>
+</div></div>
+<div class="grid chances">
+<div><h3 id="sequence"></h3><div id="caseSummary" aria-live="polite"></div><p id="logloss" class="fine"></p></div>
+<div><table class="chanceTable"><thead><tr><th>Prediction</th><th>One item</th><th>Both right</th></tr></thead><tbody id="guessRates"></tbody></table>
+<p class="fine">A paired guesser knows which two labels to use and guesses their order. A strict pair requires both answers to be right.</p></div></div>
+<p class="callout">On ordinary training, 50 of 144 three-symbol fits followed the cycle on every new test. For four and five symbols, zero of 144 did so in each setting. A different training schedule produced one four-symbol example.</p>
+</section>
+<section class="wrap section" id="limits">
+<div class="eyebrow">03 &nbsp; / &nbsp; EXACT LIMITS</div>
+<h2>When the shortcut <em>breaks.</em></h2>
+<div class="grid"><div>
+<p>A local decision passes along a whole probability distribution. Small differences accumulate. Even the most likely answer can eventually change.</p>
+<p>Choose a model and step through the shortest input we found that defeats its repeating pattern. We proved that every shorter selected path follows the pattern for these saved weights in exact arithmetic.</p>
+<div id="milestones" class="row" role="group" aria-label="Select a counterexample"></div>
+<p id="breakText" aria-live="polite"></p>
+</div><div class="scope">
+<div class="traceTitle"><span id="caseName"></span><span id="caseLength"></span></div>
+<div class="pulseTitle"><span>Input <b id="caseLeaf"></b></span><span>Rule <b id="ideal"></b></span><span>Model <b id="real"></b></span></div>
+<div id="bins"></div>
+<div class="row traceTitle"><span>Output probabilities</span><span id="margin"></span></div>
+<input type="range" min="1" value="12" max="13" id="pathStep" aria-label="Steps from leaf to root">
+<div class="row stepButtons"><button id="backward" aria-label="Previous step">−</button><button id="forward" aria-label="Next step">+</button><button id="jump"></button></div>
+<p class="fine" id="fork"></p>
+</div></div>
+<div class="sourceLine"><a href="paper.pdf#page=10">Read the proof ↗</a><a href="https://github.com/unixsysdev/helm/blob/parity-trap/experiments/parity/results/chance/certificates.json">All three paths ↗</a></div>
+</section>
+<section class="wrap section" id="runs"><div class="eyebrow">04 &nbsp; / &nbsp; EXAMINE THE RUNS</div>
 <h2>How often <em>did it happen?</em></h2>
 <div class="grid"><div><p>The opening example is a selected failure. Four of 48 categorical models learned to flip the selected bit at all eight entries of their rule tables. All four shared one initialization. Most learned to copy.</p>
 <p>Choose a training draw and a seed below. Each column in the plot tests 128 pairs of new programs with 16 leaves. A pair counts only if both answers are right.</p></div>
@@ -49,7 +86,7 @@
 <div class="matrixBox"><div><h3>Every fit, at a glance</h3><p>Each tile shows the learned table for one fit. Select a tile to see its entire depth curve.</p>
 <div class="legend"><span>● Copy</span><span>● Flip</span><span>● Other</span></div></div><div id="matrix"></div></div>
 </section>
-<section class="wrap section" id="proof"><div class="eyebrow">03 &nbsp; / &nbsp; THE CERTIFICATE</div>
+<section class="wrap section" id="proof"><div class="eyebrow">05 &nbsp; / &nbsp; ORIGINAL BOUND</div>
 <h2>Eight numbers <em>explain it.</em></h2>
 <div class="grid proof"><div>
 <p>The model for draw 0, seed 307 has just 16 trainable numbers. They describe two possible output probabilities for every combination of operator and child bits.</p>
@@ -57,22 +94,33 @@
 <p>Even if the errors add up, the probability of following the flip rule is at least <strong>1 − 0.0032 × hops</strong>. After 150 hops it is still above one half.</p>
 <div class="bound"><label for="length">Path length <output id="depth"></output></label><input id="length" type="range" min="1" max="150" value="13">
 <div class="row"><span id="lower"></span><b id="guarantee"></b></div></div>
-<p class="fine">This is a proof in exact arithmetic for this model. The observed sweep covers depths 4–13. A separate floating-point check followed 4,096 random paths out to 150 hops.</p>
+<p class="fine">This is a proof in exact arithmetic for this model. The original sweep covers depths 4–13. The stronger proof above reaches 580 hops. A separate floating-point check followed 4,096 random paths out to 150 hops.</p>
 </div><div><div class="ruleHeader">DRAW 0 &nbsp;/&nbsp; SEED 307 &nbsp;·&nbsp; FIXED EXAMPLE</div><table><thead><tr><th>Pick</th><th>Bits</th><th>True</th><th>Model</th><th>P(flip)</th></tr></thead><tbody id="rules"></tbody></table></div></div>
 </section>
-<section class="wrap section"><div class="eyebrow">04 &nbsp; / &nbsp; THE INTERVENTION</div>
+<section class="wrap section"><div class="eyebrow">06 &nbsp; / &nbsp; THE INTERVENTION</div>
 <h2>One more clue. <em>Same trap?</em></h2>
 <div class="grid"><div><p>We checked all 256 pairs of Boolean rules. Two fit every training example in each draw. Replacing just one four-hop pair with a three-hop pair left only the true rule.</p><p>Would a neural model use that clue? We trained again with 24 fresh seeds across six draws. Move the control to change how many of the 64 pairs use three hops.</p></div>
 <div><div class="row dose" id="dose"></div><div class="stack" id="stack"></div><div id="counts" class="legend"></div><div class="score" id="mixed"></div></div></div>
 <p class="callout">One replacement left the count at 23 flips out of 144. With 32 replacements it fell to zero, yet more models learned other incorrect rules. Overall accuracy fell.</p>
 </section>
-<section class="wrap section" id="errors"><div class="eyebrow">05 &nbsp; / &nbsp; KNOWLEDGE TRANSFER</div>
+<section class="wrap section" id="teaching"><div class="eyebrow">07 &nbsp; / &nbsp; REPAIR TESTS</div>
+<h2>Teach the <em>first step.</em></h2>
+<div class="grid"><div><p>We kept 256 training pairs and 320 updates. In the full-coverage condition, the first 64 updates teach each operator on every unequal pair of symbols. The rest use the mixed set.</p>
+<p>This provides a strong clue. Even when the tree still has eight leaves, selecting a leaf just one edge away gives the network direct evidence about the root operation.</p>
+<p>With two- and three-edge examples instead, gains were smaller. Giving wrong labels on the short examples can deliberately teach a cycle.</p>
+</div><div class="treat">
+<div class="row"><label>Symbols / training hops<select id="setting"><option value="44">4 / 4</option><option value="54">5 / 4</option><option value="55" selected>5 / 5</option></select></label>
+<label>Score<select id="metric"><option value="0">Both right</option><option value="1">One item</option><option value="2">Unfiltered</option></select></label></div>
+<div id="outcomes" aria-live="polite"></div>
+<p class="fine">Each score averages 144 fits on a new test set. Unfiltered programs have random routes. Each two- and three-hop run uses 128 short pairs. See page 11 for the schedule controls.</p>
+</div></div></section>
+<section class="wrap section" id="errors"><div class="eyebrow">08 &nbsp; / &nbsp; KNOWLEDGE TRANSFER</div>
 <h2>Four mistakes, <em>reused.</em></h2>
 <div class="grid"><div><p>We asked Qwen4 to fill two arithmetic tables. It got 46 of 50 entries right. A tiny interpreter then used those answers at every fork, including the four mistakes.</p>
 <p>Choose a mistake to replace it with the true answer. The bars replay all 16 combinations of repairs on the same test pairs. This shows the effect of knowing the answer. It is an oracle experiment.</p>
 <div class="formula">f(x,y) = (2x + y) mod 5<br>g(x,y) = (x + 3y) mod 5</div>
 </div><div><div id="repairs"></div><div class="chartHead"><span id="fixed"></span><button id="all">Fix all four ↗</button></div><div id="scores" aria-live="polite"></div><p class="fine">Pairs with both answers right, out of 256 at each depth. The programs have 8, 16 and 32 leaves respectively.</p></div></div></section>
-<section class="wrap section compact"><div class="eyebrow">06 &nbsp; / &nbsp; WHY HELM?</div>
+<section class="wrap section compact"><div class="eyebrow">09 &nbsp; / &nbsp; WHY HELM?</div>
 <h2>We started with <em>curvature.</em></h2>
 <div class="grid"><div><p>Could hyperbolic composition help a small student execute deeper programs? We tried routing, nested minimum and maximum, and arithmetic modulo five. The main comparison used 64 pairs and matched model sizes.</p>
 <p>The curved model missed our threshold. In a repeat with 24 fresh seeds, it gained 1.13 points against the validation-selected flat baseline. The 95% interval ran from −2.52 to +5.48. A two-parameter flat gate specialized for routing reached 99.9% across ten path lengths.</p></div><div><p>Qwen4 supplied a separate test of knowledge transfer. Its direct predictions on the shallow programs missed our reliability threshold on all three tasks. We could recover all four arithmetic mistakes by requiring every row and column to be a permutation. On eight new grammars with that property and missing entries, the constrained decoder solved only 15.5% of deep pairs.</p>
