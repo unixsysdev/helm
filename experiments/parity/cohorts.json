@@ -1,0 +1,305 @@
+{
+  "route": {
+    "sha256": "a63e0d769d0990fec0cc9dc85a3e8f6470a3e85ada1939995ecf008f04450b6f",
+    "blocks": {
+      "train0": [
+        0,
+        512
+      ],
+      "train1": [
+        512,
+        1024
+      ],
+      "train2": [
+        1024,
+        1536
+      ],
+      "train3": [
+        1536,
+        2048
+      ],
+      "train4": [
+        2048,
+        2560
+      ],
+      "train5": [
+        2560,
+        3072
+      ],
+      "dev": [
+        3072,
+        3328
+      ],
+      "same": [
+        3328,
+        3840
+      ],
+      "blind_same": [
+        3840,
+        4096
+      ],
+      "skew": [
+        4096,
+        4608
+      ],
+      "blind_skew": [
+        4608,
+        4864
+      ],
+      "wide": [
+        4864,
+        5376
+      ],
+      "blind_wide": [
+        5376,
+        5632
+      ],
+      "deep": [
+        5632,
+        6144
+      ],
+      "blind_deep": [
+        6144,
+        6400
+      ],
+      "balanced": [
+        6400,
+        6912
+      ],
+      "blind_balanced": [
+        6912,
+        7168
+      ],
+      "far": [
+        7168,
+        7680
+      ],
+      "blind_far": [
+        7680,
+        7936
+      ],
+      "atoms": [
+        7936,
+        7944
+      ]
+    },
+    "unordered_overlap": {
+      "dev": 0,
+      "same": 0,
+      "blind_same": 0,
+      "skew": 0,
+      "blind_skew": 0,
+      "wide": 0,
+      "blind_wide": 0,
+      "deep": 0,
+      "blind_deep": 0,
+      "balanced": 0,
+      "blind_balanced": 0,
+      "far": 0,
+      "blind_far": 0,
+      "atoms": 0
+    }
+  },
+  "extrema": {
+    "sha256": "d6c5a66a479173c864fde738a32c0d7c7f1417e625695043eb00a5ac292d0a76",
+    "blocks": {
+      "train0": [
+        0,
+        512
+      ],
+      "train1": [
+        512,
+        1024
+      ],
+      "train2": [
+        1024,
+        1536
+      ],
+      "train3": [
+        1536,
+        2048
+      ],
+      "train4": [
+        2048,
+        2560
+      ],
+      "train5": [
+        2560,
+        3072
+      ],
+      "dev": [
+        3072,
+        3328
+      ],
+      "same": [
+        3328,
+        3840
+      ],
+      "blind_same": [
+        3840,
+        4096
+      ],
+      "skew": [
+        4096,
+        4608
+      ],
+      "blind_skew": [
+        4608,
+        4864
+      ],
+      "wide": [
+        4864,
+        5376
+      ],
+      "blind_wide": [
+        5376,
+        5632
+      ],
+      "deep": [
+        5632,
+        6144
+      ],
+      "blind_deep": [
+        6144,
+        6400
+      ],
+      "balanced": [
+        6400,
+        6912
+      ],
+      "blind_balanced": [
+        6912,
+        7168
+      ],
+      "far": [
+        7168,
+        7680
+      ],
+      "blind_far": [
+        7680,
+        7936
+      ],
+      "atoms": [
+        7936,
+        7944
+      ]
+    },
+    "unordered_overlap": {
+      "dev": 146,
+      "same": 247,
+      "blind_same": 19,
+      "skew": 0,
+      "blind_skew": 0,
+      "wide": 0,
+      "blind_wide": 0,
+      "deep": 0,
+      "blind_deep": 0,
+      "balanced": 0,
+      "blind_balanced": 0,
+      "far": 0,
+      "blind_far": 0,
+      "atoms": 0
+    }
+  },
+  "residue": {
+    "sha256": "2d3ae531a9020d1a69c8264238cb9020b4598ad0020b8d664d11186c23691784",
+    "blocks": {
+      "train0": [
+        0,
+        512
+      ],
+      "train1": [
+        512,
+        1024
+      ],
+      "train2": [
+        1024,
+        1536
+      ],
+      "train3": [
+        1536,
+        2048
+      ],
+      "train4": [
+        2048,
+        2560
+      ],
+      "train5": [
+        2560,
+        3072
+      ],
+      "dev": [
+        3072,
+        3328
+      ],
+      "same": [
+        3328,
+        3840
+      ],
+      "blind_same": [
+        3840,
+        4096
+      ],
+      "skew": [
+        4096,
+        4608
+      ],
+      "blind_skew": [
+        4608,
+        4864
+      ],
+      "wide": [
+        4864,
+        5376
+      ],
+      "blind_wide": [
+        5376,
+        5632
+      ],
+      "deep": [
+        5632,
+        6144
+      ],
+      "blind_deep": [
+        6144,
+        6400
+      ],
+      "balanced": [
+        6400,
+        6912
+      ],
+      "blind_balanced": [
+        6912,
+        7168
+      ],
+      "far": [
+        7168,
+        7680
+      ],
+      "blind_far": [
+        7680,
+        7936
+      ],
+      "atoms": [
+        7936,
+        7986
+      ]
+    },
+    "unordered_overlap": {
+      "dev": 0,
+      "same": 0,
+      "blind_same": 0,
+      "skew": 0,
+      "blind_skew": 0,
+      "wide": 0,
+      "blind_wide": 0,
+      "deep": 0,
+      "blind_deep": 0,
+      "balanced": 0,
+      "blind_balanced": 0,
+      "far": 0,
+      "blind_far": 0,
+      "atoms": 0
+    }
+  }
+}

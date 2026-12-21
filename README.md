@@ -1,3 +1,17 @@
+# The Parity Trap
+
+[Open the interactive study](https://unixsysdev.github.io/helm/parity/) · [Read the paper](papers/The-Parity-Trap.pdf) · [Run the audit](experiments/parity/) · [Sinorom](https://sinorom.ro/)
+
+**HELM, study 02** · Curvature Lab, a Sinorom project
+
+One 16-parameter model got every one of 256 answers right on 12-hop paths and every answer wrong on 13-hop paths. Its learned rule flipped the selected bit at every step. Training on four-hop routes hid the mistake.
+
+The demo lets you change a single operator in an actual test tree, inspect each of the 48 initial fits, and explore how four Qwen4 arithmetic mistakes propagate. The working paper gives a proof for one selected model and reports the full comparison with flat students. The geometric intervention missed our threshold for a reliable efficiency gain.
+
+This branch keeps the earlier project below. The [default research branch](https://github.com/unixsysdev/helm/tree/curvature-lab) and [retrieval demo](https://unixsysdev.github.io/helm/) remain available.
+
+---
+
 # Curvature Lab
 
 [A Sinorom Project](https://sinorom.ro/) · [Earlier interactive demonstration](https://unixsysdev.github.io/helm/) · [Research code and methods](experiments/curvature_lab/)
